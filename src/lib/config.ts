@@ -1,7 +1,8 @@
 export const siteConfig = {
   title: "PrettyJSON",
-  description: "",
-  author: "Vishal",
+  description:
+    "Format, validate, and beautify your JSON with real-time syntax highlighting and professional features.",
+  author: "vishkx",
   authorGithubUrl: "https://github.com/vishkx",
   links: {
     github: "https://github.com/vishkx/prettyjson",

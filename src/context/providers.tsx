@@ -1,18 +1,20 @@
 "use client";
 
-import { ErrorBoundary } from "@/components/custom/error-boundary";
+import ErrorFallback from "@/components/custom/error-boundary";
 import { Toaster } from "@/components/ui/sonner";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Analytics } from "@vercel/analytics/react";
 import { ThemeProvider as NextThemeProvider } from "next-themes";
 import { useState } from "react";
+import { ErrorBoundary } from "react-error-boundary";
+import { SettingsProvider } from "./settings-context";
 import ThemeDataProvider from "./theme-data-provider";
 
 export const Providers = ({ children }: { children: React.ReactNode }) => {
   const [queryClient] = useState(() => new QueryClient());
 
   return (
-    <ErrorBoundary>
+    <ErrorBoundary FallbackComponent={ErrorFallback}>
       <NextThemeProvider
         attribute="class"
         defaultTheme="system"
@@ -21,7 +23,7 @@ export const Providers = ({ children }: { children: React.ReactNode }) => {
       >
         <ThemeDataProvider>
           <QueryClientProvider client={queryClient}>
-            {children}
+            <SettingsProvider>{children}</SettingsProvider>
             <Analytics />
             <Toaster richColors />
           </QueryClientProvider>
