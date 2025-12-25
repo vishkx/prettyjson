@@ -194,7 +194,7 @@ export default function HomePage() {
   }, [input, formatJson]);
 
   return (
-    <div className="mx-auto w-full max-w-none px-3 sm:px-6 lg:px-8 xl:px-12 py-6 sm:py-10">
+    <div className="mx-auto w-full max-w-7xl px-3 sm:px-6 lg:px-8 xl:px-12 py-6 sm:py-10">
       <div className="text-center mb-6 sm:mb-8">
         <div className="flex items-center justify-center gap-2 sm:gap-3 mb-3 sm:mb-4">
           <Braces className="size-6 sm:size-8 text-primary" />

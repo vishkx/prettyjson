@@ -21,6 +21,7 @@ import {
 import "./globals.css";
 import { Providers } from "@/context/providers";
 import { siteConfig } from "@/lib/config";
+import { JsonLd } from "@/components/seo/json-ld";
 
 // =======================
 // GOOGLE FONT REGISTRY
@@ -122,8 +123,80 @@ const geistMono = Geist_Mono({
 // =======================
 
 export const metadata: Metadata = {
-  title: siteConfig.title,
+  // Basic metadata
+  title: {
+    default: siteConfig.title,
+    template: `%s | ${siteConfig.name}`,
+  },
   description: siteConfig.description,
+  keywords: siteConfig.keywords,
+  authors: [{ name: siteConfig.author, url: siteConfig.authorGithubUrl }],
+  creator: siteConfig.author,
+  publisher: siteConfig.name,
+
+  // Application info
+  applicationName: siteConfig.name,
+  generator: "Next.js",
+  referrer: "origin-when-cross-origin",
+
+  // Canonical URL
+  metadataBase: new URL(siteConfig.url),
+  alternates: {
+    canonical: "/",
+  },
+
+  // Open Graph metadata for social sharing
+  openGraph: {
+    type: siteConfig.openGraph.type as "website",
+    locale: siteConfig.openGraph.locale,
+    url: siteConfig.url,
+    title: siteConfig.title,
+    description: siteConfig.description,
+    siteName: siteConfig.openGraph.siteName,
+    images: [
+      {
+        url: "/image.png",
+        width: 1200,
+        height: 630,
+        alt: siteConfig.title,
+      },
+    ],
+  },
+
+  // Twitter Card metadata
+  twitter: {
+    card: siteConfig.twitter.card as "summary_large_image",
+    title: siteConfig.title,
+    description: siteConfig.description,
+    images: ["/image.png"],
+    creator: siteConfig.twitter.creator,
+  },
+
+  // Icons configuration
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "48x48" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: "/icon.svg",
+  },
+
+  // Robots directive
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+
+  // Category for app stores
+  category: "developer tools",
 };
 
 export default function RootLayout({
@@ -133,6 +206,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <JsonLd />
+      </head>
       <body
         className={[
           jetbrainsMono.variable,
