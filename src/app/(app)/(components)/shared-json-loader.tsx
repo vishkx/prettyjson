@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { getSharedJson } from "@/services/share-service";
 import { useQueryState, parseAsString } from "nuqs";
 import { toast } from "sonner";
@@ -12,12 +12,18 @@ interface SharedJsonLoaderProps {
 }
 
 export function SharedJsonLoader({ onLoadJson }: SharedJsonLoaderProps) {
-  const [shareId, setShareId] = useQueryState("id", parseAsString);
+  const [shareId] = useQueryState("id", parseAsString);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Track which share ID we've already loaded to prevent duplicate fetches
+  const loadedShareIdRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!shareId) return;
+    // Skip if no share ID or we've already loaded this ID
+    if (!shareId || loadedShareIdRef.current === shareId) return;
+
+    // Mark this share ID as loading immediately to prevent double fetches in Strict Mode
+    loadedShareIdRef.current = shareId;
 
     const loadSharedJson = async () => {
       setIsLoading(true);
@@ -28,24 +34,30 @@ export function SharedJsonLoader({ onLoadJson }: SharedJsonLoaderProps) {
 
         if (!sharedData) {
           setError("Shared JSON not found or has expired");
+          // Reset the ref so user can retry
+          loadedShareIdRef.current = null;
           return;
         }
 
         onLoadJson(sharedData.json_data);
         toast.success(`Loaded shared JSON: ${sharedData.title || "Untitled"}`);
 
-        // Clear the share ID from URL after successful load
-        setShareId(null);
+        // Keep the share ID in the URL so users can:
+        // 1. See that they're viewing shared content
+        // 2. Share the same link with others
+        // 3. Refresh without losing context
       } catch (err) {
         console.error("Failed to load shared JSON:", err);
         setError("Failed to load shared JSON. Please try again.");
+        // Reset the ref so user can retry
+        loadedShareIdRef.current = null;
       } finally {
         setIsLoading(false);
       }
     };
 
     loadSharedJson();
-  }, [shareId, onLoadJson, setShareId]);
+  }, [shareId, onLoadJson]);
 
   if (!shareId) return null;
 

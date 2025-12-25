@@ -797,8 +797,6 @@ export function OutputPane({
         </div>
       </div>
 
-      {/* Inline Find Bar moved inside card wrapper above */}
-
       {/* Expand Dialog */}
       <Dialog open={isExpanded} onOpenChange={setIsExpanded}>
         <DialogContent className="!max-w-[95vw] !w-[95vw] !h-[95vh] flex flex-col !p-0 overflow-hidden">

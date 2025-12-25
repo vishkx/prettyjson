@@ -193,7 +193,7 @@ export function EditorPane({
                 <p>More options</p>
               </TooltipContent>
             </Tooltip>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent align="end" className="w-[10rem]">
               <DropdownMenuItem onClick={onPasteExample}>
                 <FileText className="mr-2 h-4 w-4" />
                 Paste Example
