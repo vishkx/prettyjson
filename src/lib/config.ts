@@ -6,7 +6,7 @@ export const siteConfig = {
     "Format, validate, and beautify your JSON with real-time syntax highlighting and professional features. Free online JSON formatter with minify, prettify, and share capabilities.",
 
   // URLs
-  url: "https://prettyjson.vercel.app", // Update this to your production URL
+  url: "https://prettyjson.sitestash.org",
 
   // Author
   author: "vishkx",

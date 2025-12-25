@@ -26,7 +26,7 @@
 </p>
 
 <p align="center">
-  <a href="https://prettyjson.vercel.app">
+  <a href="https://prettyjson.sitestash.org">
     <img alt="Live Demo" src="https://img.shields.io/badge/Live-Demo-success?style=flat-square" />
   </a>
   <img alt="License" src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square" />
@@ -36,7 +36,7 @@
 
 ## 🚀 Live Demo
 
-Try it now at **[prettyjson.vercel.app](https://prettyjson.vercel.app)**
+Try it now at **[prettyjson.sitestash.org](https://prettyjson.sitestash.org)**
 
 ---
 
