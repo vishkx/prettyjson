@@ -27,9 +27,9 @@ export const THEMES = {
       "chart-4": "oklch(0.828 0.189 84.429)",
       "chart-5": "oklch(0.769 0.188 70.08)",
 
-      "font-sans": "JetBrains Mono, monospace",
-      "font-serif": "JetBrains Mono, monospace",
-      "font-mono": "JetBrains Mono, monospace",
+      "font-sans": "Geist, monospace",
+      "font-serif": "Geist, monospace",
+      "font-mono": "Geist Mono, monospace",
   
       "sidebar": "oklch(0.985 0 0)",
       "sidebar-foreground": "oklch(0.145 0 0)",
@@ -61,9 +61,9 @@ export const THEMES = {
       "input": "oklch(1 0 0 / 15%)",
       "ring": "oklch(0.556 0 0)",
 
-      "font-sans": "JetBrains Mono, monospace",
-      "font-serif": "JetBrains Mono, monospace",
-      "font-mono": "JetBrains Mono, monospace",
+      "font-sans": "Geist, monospace",
+      "font-serif": "Geist, monospace",
+      "font-mono": "Geist Mono, monospace",
   
       "chart-1": "oklch(0.488 0.243 264.376)",
       "chart-2": "oklch(0.696 0.17 162.48)",

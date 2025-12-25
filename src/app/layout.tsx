@@ -14,6 +14,7 @@ import {
   IBM_Plex_Mono,
   Open_Sans,
   Antic,
+  Geist,
   Geist_Mono,
 } from "next/font/google";
 
@@ -107,7 +108,12 @@ const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
 });
 
-// Next.js provides Geist Mono through Google Fonts
+// Next.js provides Geist fonts through Google Fonts
+const geist = Geist({
+  variable: "--font-geist",
+  subsets: ["latin"],
+});
+
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
@@ -143,6 +149,7 @@ export default function RootLayout({
           ibmPlexMono.variable,
           openSans.variable,
           antic.variable,
+          geist.variable,
           geistMono.variable,
           "antialiased",
         ].join(" ")}
