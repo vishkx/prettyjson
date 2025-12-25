@@ -21,6 +21,7 @@ import {
 import DragDropOverlay from "@/components/custom/drag-drop-overlay";
 import { useDragAndDrop } from "@/hooks/use-drag-and-drop";
 import Editor from "@monaco-editor/react";
+import "@/lib/monaco"; // Initialize Monaco with self-hosted files
 import {
   FileText,
   Loader2,
@@ -250,6 +251,12 @@ export function EditorPane({
               onChange={(v) => onInputChange(v ?? "")}
               options={editorOptions}
               theme={resolvedTheme === "dark" ? "vs-dark" : "light"}
+              loading={
+                <div className="flex items-center justify-center h-full gap-2 text-muted-foreground">
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                  <span className="text-sm">Loading editor...</span>
+                </div>
+              }
             />
           )}
         </div>
@@ -332,6 +339,12 @@ export function EditorPane({
                     onChange={(v) => onInputChange(v ?? "")}
                     options={editorOptions}
                     theme={resolvedTheme === "dark" ? "vs-dark" : "light"}
+                    loading={
+                      <div className="flex items-center justify-center h-full gap-2 text-muted-foreground">
+                        <Loader2 className="h-5 w-5 animate-spin" />
+                        <span className="text-sm">Loading editor...</span>
+                      </div>
+                    }
                   />
                 )}
               </div>
