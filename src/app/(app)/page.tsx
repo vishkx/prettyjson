@@ -1,22 +1,21 @@
 "use client";
 
-import { Braces, Code, Download, Zap } from "lucide-react";
-import { useEffect, useState, useCallback } from "react";
-import { useTheme } from "next-themes";
+import { ShareDialog } from "@/components/dialogs/share-dialog";
 import {
   ResizableHandle,
   ResizablePanel,
   ResizablePanelGroup,
 } from "@/components/ui/resizable";
+import { useSettingsStore, type DownloadFormat } from "@/stores";
+import { getSampleJsonString } from "@/lib/utils";
+import JSON5 from "json5";
+import { Braces, Code, Download, Zap } from "lucide-react";
+import { useTheme } from "next-themes";
+import { useCallback, useEffect, useState } from "react";
+import { toast } from "sonner";
 import { EditorPane } from "./(components)/editor-pane";
 import { OutputPane } from "./(components)/output-pane";
-import { getSampleJsonString } from "@/lib/utils";
-import { toast } from "sonner";
-import { useSettings } from "@/hooks/use-settings";
-// import { ShareDialog } from "./dialogs/ShareDialog";
-// import { SharedJsonLoader } from "./SharedJsonLoader";
-import type { DownloadFormat } from "@/types/settings-context.types";
-import JSON5 from "json5";
+import { SharedJsonLoader } from "./(components)/shared-json-loader";
 
 export default function HomePage() {
   const { resolvedTheme } = useTheme();
@@ -27,7 +26,7 @@ export default function HomePage() {
   const [isAutoFormatting, setIsAutoFormatting] = useState(false);
   const [activeMode, setActiveMode] = useState<"pretty" | "minify">("pretty");
   const [isShareDialogOpen, setIsShareDialogOpen] = useState(false);
-  const { indent, downloadFormat, downloadFilename } = useSettings();
+  const { indent, downloadFormat, downloadFilename } = useSettingsStore();
 
   // Auto-format output when input changes based on active mode
   useEffect(() => {
@@ -225,6 +224,9 @@ export default function HomePage() {
         </div>
       </div>
 
+      {/* Load shared JSON if URL contains share ID */}
+      <SharedJsonLoader onLoadJson={handleLoadSharedJson} />
+
       {/* Desktop: Horizontal layout with resizable panels */}
       <div className="hidden lg:block">
         <ResizablePanelGroup direction="horizontal" className="gap-4">
@@ -281,6 +283,13 @@ export default function HomePage() {
           />
         </div>
       </div>
+
+      {/* Share Dialog */}
+      <ShareDialog
+        isOpen={isShareDialogOpen}
+        onClose={() => setIsShareDialogOpen(false)}
+        jsonData={input}
+      />
     </div>
   );
 }

@@ -18,6 +18,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import DragDropOverlay from "@/components/custom/drag-drop-overlay";
+import { useDragAndDrop } from "@/hooks/use-drag-and-drop";
 import Editor from "@monaco-editor/react";
 import {
   FileText,
@@ -28,7 +30,7 @@ import {
   X,
 } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 
 type EditorPaneProps = {
   input: string;
@@ -51,67 +53,49 @@ export function EditorPane({
   const { resolvedTheme } = useTheme();
   const [isExpanded, setIsExpanded] = useState(false);
   const [isUploadingFile, setIsUploadingFile] = useState(false);
-  const [isDragOver, setIsDragOver] = useState(false);
-  const dragCounterRef = useRef(0);
 
-  const readFileIntoEditor = async (
-    file: File,
-    resetInputEl?: HTMLInputElement | null
-  ) => {
-    setIsUploadingFile(true);
-    try {
-      const text = await file.text();
+  const readFileIntoEditor = useCallback(
+    async (file: File, resetInputEl?: HTMLInputElement | null) => {
+      setIsUploadingFile(true);
       try {
-        const parsed = JSON.parse(text);
-        onInputChange(JSON.stringify(parsed, null, 2));
-      } catch {
-        onInputChange(text);
+        const text = await file.text();
+        try {
+          const parsed = JSON.parse(text);
+          onInputChange(JSON.stringify(parsed, null, 2));
+        } catch {
+          onInputChange(text);
+        }
+      } finally {
+        setIsUploadingFile(false);
+        if (resetInputEl) {
+          resetInputEl.value = "";
+        }
       }
-    } finally {
-      setIsUploadingFile(false);
-      if (resetInputEl) {
-        resetInputEl.value = "";
-      }
-    }
-  };
+    },
+    [onInputChange]
+  );
 
   const clearInput = () => {
     onInputChange("");
   };
 
-  const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (!isDragOver) setIsDragOver(true);
-  };
+  // Handle dropped files
+  const handleFileChange = useCallback(
+    async (files: File[]) => {
+      if (files.length === 0) return;
+      const file = files[0];
+      const accept = ["application/json", "text/plain"];
+      const hasAllowedExt = /\.(json|txt)$/i.test(file.name);
+      if (!accept.includes(file.type) && !hasAllowedExt) return;
+      await readFileIntoEditor(file);
+    },
+    [readFileIntoEditor]
+  );
 
-  const handleDragLeave = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    dragCounterRef.current = Math.max(0, dragCounterRef.current - 1);
-    if (dragCounterRef.current === 0) setIsDragOver(false);
-  };
-
-  const handleDragEnter = (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    dragCounterRef.current += 1;
-    if (!isDragOver) setIsDragOver(true);
-  };
-
-  const handleDrop = async (e: React.DragEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    dragCounterRef.current = 0;
-    setIsDragOver(false);
-    const files = e.dataTransfer?.files;
-    if (!files || files.length === 0) return;
-    const file = files[0];
-    const accept = ["application/json", "text/plain"];
-    const hasAllowedExt = /\.(json|txt)$/i.test(file.name);
-    if (!accept.includes(file.type) && !hasAllowedExt) return;
-    await readFileIntoEditor(file);
-  };
+  // Drag and drop functionality
+  const { isDragOver, dragHandlers } = useDragAndDrop({
+    onFilesDropped: handleFileChange,
+  });
 
   const editorOptions = {
     minimap: { enabled: false },
@@ -156,25 +140,10 @@ export function EditorPane({
   );
 
   const LoadingOverlay = () => (
-    <div
-      className={`absolute inset-0 rounded-md flex items-center justify-center ${
-        isDragOver
-          ? "border-2 border-dashed border-primary/60 bg-primary/5"
-          : "bg-background/50 backdrop-blur-sm"
-      }`}
-    >
+    <div className="absolute inset-0 rounded-md flex items-center justify-center bg-background/50 backdrop-blur-sm">
       <div className="flex items-center gap-3 text-sm text-muted-foreground">
-        {isUploadingFile ? (
-          <>
-            <Loader2 className="h-5 w-5 animate-spin" />
-            <span>Loading file...</span>
-          </>
-        ) : (
-          <>
-            <Upload className="h-5 w-5" />
-            <span>Drop JSON or TXT file to load</span>
-          </>
-        )}
+        <Loader2 className="h-5 w-5 animate-spin" />
+        <span>Loading file...</span>
       </div>
     </div>
   );
@@ -267,13 +236,7 @@ export function EditorPane({
         </div>
       </div>
 
-      <div
-        className="relative"
-        onDragEnter={handleDragEnter}
-        onDragOver={handleDragOver}
-        onDragLeave={handleDragLeave}
-        onDrop={handleDrop}
-      >
+      <div className="relative" {...dragHandlers}>
         <div
           className={`h-[60vh] md:h-[70vh] rounded-md overflow-hidden relative border border-muted`}
         >
@@ -291,7 +254,12 @@ export function EditorPane({
           )}
         </div>
 
-        {(isUploadingFile || isDragOver) && <LoadingOverlay />}
+        {isUploadingFile && <LoadingOverlay />}
+        <DragDropOverlay
+          isDragOver={isDragOver}
+          title="Drop JSON file"
+          description="Drop a JSON or TXT file to load it into the editor"
+        />
       </div>
 
       {/* Expand Dialog */}
@@ -350,13 +318,7 @@ export function EditorPane({
               </div>
             </div>
 
-            <div
-              className="flex-1 min-h-0 relative"
-              onDragEnter={handleDragEnter}
-              onDragOver={handleDragOver}
-              onDragLeave={handleDragLeave}
-              onDrop={handleDrop}
-            >
+            <div className="flex-1 min-h-0 relative" {...dragHandlers}>
               <div
                 className={`absolute inset-0 rounded-md overflow-hidden border border-muted`}
               >
@@ -374,7 +336,12 @@ export function EditorPane({
                 )}
               </div>
 
-              {(isUploadingFile || isDragOver) && <LoadingOverlay />}
+              {isUploadingFile && <LoadingOverlay />}
+              <DragDropOverlay
+                isDragOver={isDragOver}
+                title="Drop JSON file"
+                description="Drop a JSON or TXT file to load it into the editor"
+              />
             </div>
           </div>
         </DialogContent>

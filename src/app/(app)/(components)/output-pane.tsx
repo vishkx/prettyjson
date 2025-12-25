@@ -23,8 +23,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { useSettings } from "@/hooks/use-settings";
-import type { DownloadFormat } from "@/types/settings-context.types";
+import { useSettingsStore, type DownloadFormat } from "@/stores";
 import JsonView from "@uiw/react-json-view";
 import { lightTheme } from "@uiw/react-json-view/light";
 import { vscodeTheme } from "@uiw/react-json-view/vscode";
@@ -74,7 +73,7 @@ export function OutputPane({
   isFormatting = false,
   isAutoFormatting = false,
 }: OutputPaneProps) {
-  const { downloadFormat, downloadFilename } = useSettings();
+  const { downloadFormat, downloadFilename } = useSettingsStore();
   const hasOutput = useMemo(() => output.trim().length > 0, [output]);
   const [isCopied, setIsCopied] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -342,6 +341,7 @@ export function OutputPane({
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
   }, [isFindOpen]);
+
   // Parse JSON for tree view
   const parsedJson = useMemo(() => {
     if (!hasOutput || error) return null;

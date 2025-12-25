@@ -9,7 +9,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import type { DownloadFormat } from "@/types/settings-context.types";
+import type { DownloadFormat } from "@/stores";
 import { Download, FileText } from "lucide-react";
 import { useState } from "react";
 
@@ -81,7 +81,7 @@ export function DownloadOptionsDialog({
           </DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-6 py-4">
+        <div className="space-y-6 p-4">
           <div className="space-y-2">
             <Label htmlFor="format">Format</Label>
             <RadioGroup
@@ -147,7 +147,7 @@ export function DownloadOptionsDialog({
             Cancel
           </Button>
           <Button onClick={handleDownload} disabled={!filename.trim()}>
-            <Download className="size-4 mr-2" />
+            <Download className="size-4" />
             Download
           </Button>
         </DialogFooter>
