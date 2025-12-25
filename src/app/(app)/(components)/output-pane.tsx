@@ -730,7 +730,7 @@ export function OutputPane({
             )}
             <Card
               ref={inlineContainerRef}
-              className="h-full overflow-auto p-4 rounded-md"
+              className="h-full overflow-auto p-4 rounded-md border ring-0"
             >
               {isFormatting ? (
                 <div className="space-y-4">
