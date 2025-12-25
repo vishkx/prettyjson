@@ -1,7 +1,9 @@
 "use client";
 
+import { ErrorBoundary } from "@/components/custom/error-boundary";
 import { Toaster } from "@/components/ui/sonner";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Analytics } from "@vercel/analytics/react";
 import { ThemeProvider as NextThemeProvider } from "next-themes";
 import { useState } from "react";
 import ThemeDataProvider from "./theme-data-provider";
@@ -10,18 +12,21 @@ export const Providers = ({ children }: { children: React.ReactNode }) => {
   const [queryClient] = useState(() => new QueryClient());
 
   return (
-    <NextThemeProvider
-      attribute="class"
-      defaultTheme="system"
-      enableSystem
-      disableTransitionOnChange
-    >
-      <ThemeDataProvider>
-        <QueryClientProvider client={queryClient}>
-          {children}
-          <Toaster />
-        </QueryClientProvider>
-      </ThemeDataProvider>
-    </NextThemeProvider>
+    <ErrorBoundary>
+      <NextThemeProvider
+        attribute="class"
+        defaultTheme="system"
+        enableSystem
+        disableTransitionOnChange
+      >
+        <ThemeDataProvider>
+          <QueryClientProvider client={queryClient}>
+            {children}
+            <Analytics />
+            <Toaster richColors />
+          </QueryClientProvider>
+        </ThemeDataProvider>
+      </NextThemeProvider>
+    </ErrorBoundary>
   );
 };
