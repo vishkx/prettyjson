@@ -1,5 +1,6 @@
 import { AnimatedThemeToggler } from "@/components/custom/animated-theme-toggler";
 import { GitHubLink } from "@/components/custom/github-link";
+import { ThemeColorToggle } from "@/components/custom/theme-color-toggle";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -9,6 +10,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     >
       <div className="flex items-center justify-end p-4 gap-2">
         <GitHubLink />
+        <ThemeColorToggle />
         <AnimatedThemeToggler />
       </div>
       <main className="flex flex-1 flex-col items-center justify-center">{children}</main>
