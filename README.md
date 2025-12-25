@@ -97,6 +97,7 @@ Try it now at **[prettyjson.sitestash.org](https://prettyjson.sitestash.org)**
 | **Styling**          | [Tailwind CSS 4](https://tailwindcss.com)                                        |
 | **UI Library**       | [shadcn/ui](https://ui.shadcn.com)                                               |
 | **Code Editor**      | [Monaco Editor](https://microsoft.github.io/monaco-editor/)                      |
+| **JSON Tree View**   | [@uiw/react-json-view](https://github.com/uiwjs/react-json-view)                 |
 | **State Management** | [Zustand](https://zustand-demo.pmnd.rs/)                                         |
 | **Database**         | [Neon PostgreSQL](https://neon.tech/) + [Drizzle ORM](https://orm.drizzle.team/) |
 | **Hosting**          | [Vercel](https://vercel.com)                                                     |
@@ -277,6 +278,7 @@ Created and maintained by [vishkx](https://github.com/vishkx).
 ## 🙏 Acknowledgments
 
 - [Monaco Editor](https://microsoft.github.io/monaco-editor/) for the powerful code editor
+- [@uiw/react-json-view](https://github.com/uiwjs/react-json-view) for the interactive JSON tree view
 - [shadcn/ui](https://ui.shadcn.com) for beautiful UI components
 - [Neon](https://neon.tech) for serverless PostgreSQL
 - [Vercel](https://vercel.com) for hosting
