@@ -109,7 +109,7 @@ Try it now at **[prettyjson.sitestash.org](https://prettyjson.sitestash.org)**
 
 ### Larger Features
 
-- [ ] **JSON Diff/Compare** — Side-by-side comparison of two JSON objects
+- [x] **JSON Diff/Compare** — Side-by-side comparison of two JSON objects
 - [ ] **JSON Path Query** — Filter JSON with JSONPath/JMESPath syntax
 - [ ] **Convert to Other Formats** — Export to YAML, CSV, TypeScript interfaces
 - [ ] **JSON Schema Validation** — Validate JSON against a schema

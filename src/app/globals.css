@@ -125,7 +125,107 @@
   }
 }
 
-::view-transition-old(root), ::view-transition-new(root) {
+::view-transition-old(root),
+::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+}
+
+/* JSON Diff Kit Dark Mode Styles */
+.json-diff-dark {
+  /* Base viewer styles */
+  --json-diff-viewer-background: oklch(0.145 0 0);
+  --json-diff-viewer-line-number-background: oklch(0.18 0 0);
+  --json-diff-viewer-line-number-color: oklch(0.6 0 0);
+
+  /* Insert (additions) - subtle green */
+  --json-diff-viewer-gutter-insert-background: rgba(34, 197, 94, 0.3);
+  --json-diff-viewer-line-insert-background: rgba(34, 197, 94, 0.15);
+  --json-diff-viewer-inline-insert-background: rgba(34, 197, 94, 0.4);
+
+  /* Delete (removals) - subtle red */
+  --json-diff-viewer-gutter-delete-background: rgba(239, 68, 68, 0.3);
+  --json-diff-viewer-line-delete-background: rgba(239, 68, 68, 0.15);
+  --json-diff-viewer-inline-delete-background: rgba(239, 68, 68, 0.4);
+
+  /* Modify (changes) - subtle amber */
+  --json-diff-viewer-gutter-modify-background: rgba(245, 158, 11, 0.3);
+  --json-diff-viewer-line-modify-background: rgba(245, 158, 11, 0.15);
+  --json-diff-viewer-inline-modify-background: rgba(245, 158, 11, 0.4);
+}
+
+/* Override json-diff-kit styles directly */
+.json-diff-dark [class*="diff-viewer"] {
+  background-color: oklch(0.145 0 0) !important;
+  color: oklch(0.9 0 0) !important;
+}
+
+.json-diff-dark [class*="line-number"] {
+  background-color: oklch(0.18 0 0) !important;
+  color: oklch(0.55 0 0) !important;
+  border-color: oklch(0.25 0 0) !important;
+}
+
+/* Added lines - green tones */
+.json-diff-dark [class*="line-add"],
+.json-diff-dark [class*="add-line"],
+.json-diff-dark [class*="insert"] {
+  background-color: rgba(34, 197, 94, 0.12) !important;
+  color: oklch(0.85 0.12 145) !important;
+}
+
+.json-diff-dark [class*="gutter"][class*="add"],
+.json-diff-dark [class*="gutter"][class*="insert"] {
+  background-color: rgba(34, 197, 94, 0.25) !important;
+}
+
+/* Removed lines - red tones */
+.json-diff-dark [class*="line-del"],
+.json-diff-dark [class*="del-line"],
+.json-diff-dark [class*="delete"] {
+  background-color: rgba(239, 68, 68, 0.12) !important;
+  color: oklch(0.85 0.12 25) !important;
+}
+
+.json-diff-dark [class*="gutter"][class*="del"],
+.json-diff-dark [class*="gutter"][class*="delete"] {
+  background-color: rgba(239, 68, 68, 0.25) !important;
+}
+
+/* Modified lines - amber tones */
+.json-diff-dark [class*="line-modify"],
+.json-diff-dark [class*="modify-line"],
+.json-diff-dark [class*="change"] {
+  background-color: rgba(245, 158, 11, 0.12) !important;
+  color: oklch(0.9 0 0) !important;
+}
+
+.json-diff-dark [class*="gutter"][class*="modify"],
+.json-diff-dark [class*="gutter"][class*="change"] {
+  background-color: rgba(245, 158, 11, 0.25) !important;
+}
+
+/* Inline highlights within lines */
+.json-diff-dark [class*="inline-insert"],
+.json-diff-dark [class*="word-insert"],
+.json-diff-dark mark[class*="insert"] {
+  background-color: rgba(34, 197, 94, 0.35) !important;
+  color: oklch(0.9 0.1 145) !important;
+}
+
+.json-diff-dark [class*="inline-delete"],
+.json-diff-dark [class*="word-delete"],
+.json-diff-dark mark[class*="delete"] {
+  background-color: rgba(239, 68, 68, 0.35) !important;
+  color: oklch(0.9 0.1 25) !important;
+}
+
+/* Borders and separators */
+.json-diff-dark [class*="diff-viewer"] * {
+  border-color: oklch(0.3 0 0) !important;
+}
+
+/* Ensure text remains readable */
+.json-diff-dark [class*="content"] {
+  color: oklch(0.88 0 0) !important;
 }

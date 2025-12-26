@@ -1,0 +1,320 @@
+"use client";
+
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import DragDropOverlay from "@/components/custom/drag-drop-overlay";
+import { useDragAndDrop } from "@/hooks/use-drag-and-drop";
+import Editor from "@monaco-editor/react";
+import "@/lib/monaco";
+import { EditorSkeleton } from "@/components/custom/skeletons";
+import {
+  Check,
+  Copy,
+  FileText,
+  Loader2,
+  Maximize2,
+  MoreHorizontal,
+  Upload,
+  X,
+} from "lucide-react";
+import { useTheme } from "next-themes";
+import { useCallback, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
+
+type DiffEditorPaneProps = {
+  label: string;
+  input: string;
+  onInputChange: (value: string) => void;
+  onPasteExample: () => void;
+};
+
+export function DiffEditorPane({
+  label,
+  input,
+  onInputChange,
+  onPasteExample,
+}: DiffEditorPaneProps) {
+  const isEmpty = useMemo(() => input.trim().length === 0, [input]);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const { resolvedTheme } = useTheme();
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [isUploadingFile, setIsUploadingFile] = useState(false);
+  const [isCopied, setIsCopied] = useState(false);
+
+  const handleCopy = async () => {
+    if (isEmpty) return;
+    try {
+      await navigator.clipboard.writeText(input);
+      setIsCopied(true);
+      toast.success("Copied to clipboard");
+      setTimeout(() => setIsCopied(false), 2000);
+    } catch {
+      toast.error("Failed to copy");
+    }
+  };
+
+  const readFileIntoEditor = useCallback(
+    async (file: File, resetInputEl?: HTMLInputElement | null) => {
+      setIsUploadingFile(true);
+      try {
+        const text = await file.text();
+        try {
+          const parsed = JSON.parse(text);
+          onInputChange(JSON.stringify(parsed, null, 2));
+        } catch {
+          onInputChange(text);
+        }
+      } finally {
+        setIsUploadingFile(false);
+        if (resetInputEl) {
+          resetInputEl.value = "";
+        }
+      }
+    },
+    [onInputChange]
+  );
+
+  const clearInput = () => {
+    onInputChange("");
+  };
+
+  // Handle dropped files
+  const handleFileChange = useCallback(
+    async (files: File[]) => {
+      if (files.length === 0) return;
+      const file = files[0];
+      const accept = ["application/json", "text/plain"];
+      const hasAllowedExt = /\.(json|txt)$/i.test(file.name);
+      if (!accept.includes(file.type) && !hasAllowedExt) return;
+      await readFileIntoEditor(file);
+    },
+    [readFileIntoEditor]
+  );
+
+  // Drag and drop functionality
+  const { isDragOver, dragHandlers } = useDragAndDrop({
+    onFilesDropped: handleFileChange,
+  });
+
+  const editorOptions = {
+    minimap: { enabled: false },
+    lineNumbers: "on" as const,
+    scrollBeyondLastLine: false,
+    wordWrap: "on" as const,
+    renderWhitespace: "selection" as const,
+    tabSize: 2,
+    readOnly: isUploadingFile,
+    automaticLayout: true,
+    quickSuggestions: false,
+    padding: { top: 8 },
+  };
+
+  const EmptyState = () => (
+    <div className="absolute inset-0 grid place-items-center bg-muted/30 border border-dashed border-muted-foreground/30 rounded-md">
+      <div className="text-center text-muted-foreground leading-relaxed p-4">
+        <FileText className="mx-auto size-8 opacity-60" />
+        <p className="mt-2 text-xs sm:text-sm font-medium">
+          Paste JSON or drop a file
+        </p>
+        <div className="mt-3 flex items-center justify-center gap-2">
+          <Button size="sm" variant="default" onClick={onPasteExample}>
+            <FileText className="mr-1 h-3 w-3" /> Example
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              if (fileInputRef.current && !isUploadingFile) {
+                fileInputRef.current.value = "";
+                fileInputRef.current.click();
+              }
+            }}
+            disabled={isUploadingFile}
+          >
+            <Upload className="mr-1 h-3 w-3" /> Upload
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+
+  const LoadingOverlay = () => (
+    <div className="absolute inset-0 rounded-md flex items-center justify-center bg-background/50 backdrop-blur-sm">
+      <div className="flex items-center gap-3 text-sm text-muted-foreground">
+        <Loader2 className="h-5 w-5 animate-spin" />
+        <span>Loading file...</span>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex h-full flex-col gap-2">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-medium text-muted-foreground">
+            {label}
+          </span>
+        </div>
+        <div className="flex items-center gap-1">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant={isCopied ? "default" : "ghost"}
+                size="sm"
+                onClick={handleCopy}
+                disabled={isEmpty}
+                className={`h-7 w-7 p-0 ${
+                  isCopied
+                    ? "bg-green-500/10 hover:bg-green-500/20 text-green-700 dark:text-green-400"
+                    : ""
+                }`}
+              >
+                {isCopied ? (
+                  <Check className="h-3 w-3" />
+                ) : (
+                  <Copy className="h-3 w-3" />
+                )}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>{isCopied ? "Copied!" : "Copy"}</p>
+            </TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setIsExpanded(true)}
+                className="h-7 w-7 p-0"
+              >
+                <Maximize2 className="h-3 w-3" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>Expand</p>
+            </TooltipContent>
+          </Tooltip>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="sm" className="h-7 w-7 p-0">
+                <MoreHorizontal className="h-3 w-3" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-[10rem]">
+              <DropdownMenuItem onClick={onPasteExample}>
+                <FileText className="mr-2 h-4 w-4" />
+                Paste Example
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  if (fileInputRef.current && !isUploadingFile) {
+                    fileInputRef.current.value = "";
+                    fileInputRef.current.click();
+                  }
+                }}
+                disabled={isUploadingFile}
+              >
+                {isUploadingFile ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Upload className="mr-2 h-4 w-4" />
+                )}
+                {isUploadingFile ? "Uploading..." : "Upload File"}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={clearInput} disabled={isEmpty}>
+                <X className="mr-2 h-4 w-4" />
+                Clear
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="application/json,.json,.txt"
+            className="sr-only"
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              if (!file) return;
+              await readFileIntoEditor(file, e.currentTarget);
+            }}
+          />
+        </div>
+      </div>
+
+      <div className="relative flex-1" {...dragHandlers}>
+        <div className="h-[30vh] md:h-[35vh] rounded-md overflow-hidden relative border border-muted">
+          {isEmpty ? (
+            <EmptyState />
+          ) : (
+            <Editor
+              height="100%"
+              defaultLanguage="json"
+              value={input}
+              onChange={(v) => onInputChange(v ?? "")}
+              options={editorOptions}
+              theme={resolvedTheme === "dark" ? "vs-dark" : "light"}
+              loading={<EditorSkeleton />}
+            />
+          )}
+        </div>
+
+        {isUploadingFile && <LoadingOverlay />}
+        <DragDropOverlay
+          isDragOver={isDragOver}
+          title="Drop JSON file"
+          description="Drop a JSON or TXT file"
+        />
+      </div>
+
+      <Dialog open={isExpanded} onOpenChange={setIsExpanded}>
+        <DialogContent className="!max-w-[95vw] !w-[95vw] h-[95vh] flex flex-col overflow-hidden">
+          <DialogHeader className="flex-shrink-0">
+            <DialogTitle>{label} - Full Screen</DialogTitle>
+          </DialogHeader>
+          <div className="flex-1 min-h-0 relative" {...dragHandlers}>
+            <div className="absolute inset-0 rounded-md overflow-hidden border border-muted">
+              {isEmpty ? (
+                <EmptyState />
+              ) : (
+                <Editor
+                  height="100%"
+                  defaultLanguage="json"
+                  value={input}
+                  onChange={(v) => onInputChange(v ?? "")}
+                  options={editorOptions}
+                  theme={resolvedTheme === "dark" ? "vs-dark" : "light"}
+                  loading={<EditorSkeleton />}
+                />
+              )}
+            </div>
+            {isUploadingFile && <LoadingOverlay />}
+            <DragDropOverlay
+              isDragOver={isDragOver}
+              title="Drop JSON file"
+              description="Drop a JSON or TXT file"
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
