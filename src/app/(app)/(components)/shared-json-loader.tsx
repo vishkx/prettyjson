@@ -4,8 +4,9 @@ import { useEffect, useState, useRef } from "react";
 import { getSharedJson } from "@/services/share-service";
 import { useQueryState, parseAsString } from "nuqs";
 import { toast } from "sonner";
-import { Loader2, AlertCircle } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface SharedJsonLoaderProps {
   onLoadJson: (jsonData: string) => void;
@@ -63,11 +64,22 @@ export function SharedJsonLoader({ onLoadJson }: SharedJsonLoaderProps) {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center p-8">
-        <div className="flex items-center gap-2 text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" />
-          <span>Loading shared JSON...</span>
+      <div className="flex flex-col items-center justify-center p-8 space-y-4">
+        <div className="flex items-center gap-4">
+          <div className="relative">
+            <Skeleton className="h-10 w-10 rounded-full" />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="h-5 w-5 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+            </div>
+          </div>
+          <div className="space-y-2">
+            <Skeleton className="h-5 w-48" />
+            <Skeleton className="h-3 w-32" />
+          </div>
         </div>
+        <p className="text-sm text-muted-foreground animate-pulse">
+          Loading shared JSON...
+        </p>
       </div>
     );
   }

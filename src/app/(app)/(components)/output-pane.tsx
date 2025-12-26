@@ -1,3 +1,5 @@
+"use client";
+
 import { DownloadOptionsDialog } from "@/components/dialogs/download-options-dialog";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -16,6 +18,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
+import { JsonTreeSkeleton } from "@/components/custom/skeletons";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -361,7 +364,6 @@ export function OutputPane({
             <span className="hidden sm:inline">Tree</span>
           </div>
           <div className="flex items-center gap-3">
-            {/* View Controls Group */}
             <div className="flex items-center gap-1">
               <Popover>
                 <PopoverTrigger asChild>
@@ -384,7 +386,6 @@ export function OutputPane({
                       </Button>
                     </div>
 
-                    {/* Tree View Controls */}
                     <div className="space-y-2">
                       <Label className="text-xs font-medium text-muted-foreground">
                         TREE VIEW
@@ -427,7 +428,6 @@ export function OutputPane({
                       </div>
                     </div>
 
-                    {/* Presets */}
                     <div className="space-y-2">
                       <Label className="text-xs font-medium text-muted-foreground">
                         PRESETS
@@ -464,7 +464,6 @@ export function OutputPane({
                     </div>
 
                     <div className="space-y-4">
-                      {/* Display Options */}
                       <div className="space-y-3">
                         <Label className="text-xs font-medium text-muted-foreground">
                           DISPLAY
@@ -515,7 +514,6 @@ export function OutputPane({
                         </div>
                       </div>
 
-                      {/* Layout Options */}
                       <div className="space-y-3">
                         <Label className="text-xs font-medium text-muted-foreground">
                           LAYOUT
@@ -596,10 +594,8 @@ export function OutputPane({
               </Tooltip>
             </div>
 
-            {/* Separator */}
             <div className="h-6 w-px bg-border"></div>
 
-            {/* Action Controls Group */}
             <div className="flex items-center gap-1">
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -742,14 +738,7 @@ export function OutputPane({
                         : "Processing JSON..."}
                     </span>
                   </div>
-                  <Skeleton className="h-4 w-full" />
-                  <Skeleton className="h-4 w-3/4" />
-                  <Skeleton className="h-4 w-1/2" />
-                  <Skeleton className="h-4 w-5/6" />
-                  <Skeleton className="h-4 w-2/3" />
-                  <Skeleton className="h-4 w-4/5" />
-                  <Skeleton className="h-4 w-1/3" />
-                  <Skeleton className="h-4 w-3/5" />
+                  <JsonTreeSkeleton />
                 </div>
               ) : error ? (
                 <Alert variant="destructive">
@@ -797,7 +786,6 @@ export function OutputPane({
         </div>
       </div>
 
-      {/* Expand Dialog */}
       <Dialog open={isExpanded} onOpenChange={setIsExpanded}>
         <DialogContent className="!max-w-[95vw] !w-[95vw] !h-[95vh] flex flex-col !p-0 overflow-hidden">
           <div className="flex-1 flex flex-col min-h-0 overflow-hidden gap-2">
@@ -810,7 +798,6 @@ export function OutputPane({
                     <span className="hidden sm:inline">Tree</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    {/* Dialog Find Bar */}
                     {isFindOpen && (
                       <div className="flex items-center gap-1 rounded-md border bg-background p-1 shadow-sm">
                         <Search className="h-4 w-4 text-muted-foreground ml-1" />
@@ -862,7 +849,6 @@ export function OutputPane({
                       </div>
                     )}
 
-                    {/* View Controls Group */}
                     <div className="flex items-center gap-1">
                       <Popover>
                         <PopoverTrigger asChild>
@@ -891,7 +877,6 @@ export function OutputPane({
                               </Button>
                             </div>
 
-                            {/* Tree View Controls */}
                             <div className="space-y-2">
                               <Label className="text-xs font-medium text-muted-foreground">
                                 TREE VIEW
@@ -936,7 +921,6 @@ export function OutputPane({
                               </div>
                             </div>
 
-                            {/* Presets */}
                             <div className="space-y-2">
                               <Label className="text-xs font-medium text-muted-foreground">
                                 PRESETS
@@ -973,7 +957,6 @@ export function OutputPane({
                             </div>
 
                             <div className="space-y-4">
-                              {/* Display Options */}
                               <div className="space-y-3">
                                 <Label className="text-xs font-medium text-muted-foreground">
                                   DISPLAY
@@ -1030,7 +1013,6 @@ export function OutputPane({
                                 </div>
                               </div>
 
-                              {/* Layout Options */}
                               <div className="space-y-3">
                                 <Label className="text-xs font-medium text-muted-foreground">
                                   LAYOUT
@@ -1106,10 +1088,8 @@ export function OutputPane({
                       </Popover>
                     </div>
 
-                    {/* Separator */}
                     <div className="h-6 w-px bg-border"></div>
 
-                    {/* Action Controls Group */}
                     <div className="flex items-center gap-1">
                       <Tooltip>
                         <TooltipTrigger asChild>
@@ -1206,14 +1186,7 @@ export function OutputPane({
                             : "Processing JSON..."}
                         </span>
                       </div>
-                      <Skeleton className="h-4 w-full" />
-                      <Skeleton className="h-4 w-3/4" />
-                      <Skeleton className="h-4 w-1/2" />
-                      <Skeleton className="h-4 w-5/6" />
-                      <Skeleton className="h-4 w-2/3" />
-                      <Skeleton className="h-4 w-4/5" />
-                      <Skeleton className="h-4 w-1/3" />
-                      <Skeleton className="h-4 w-3/5" />
+                      <JsonTreeSkeleton />
                     </div>
                   ) : error ? (
                     <Alert variant="destructive">
@@ -1263,7 +1236,6 @@ export function OutputPane({
         </DialogContent>
       </Dialog>
 
-      {/* Download Options Dialog */}
       <DownloadOptionsDialog
         open={showDownloadOptions}
         onOpenChange={setShowDownloadOptions}

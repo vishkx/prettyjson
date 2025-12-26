@@ -22,6 +22,7 @@ import DragDropOverlay from "@/components/custom/drag-drop-overlay";
 import { useDragAndDrop } from "@/hooks/use-drag-and-drop";
 import Editor from "@monaco-editor/react";
 import "@/lib/monaco"; // Initialize Monaco with self-hosted files
+import { EditorSkeleton } from "@/components/custom/skeletons";
 import {
   FileText,
   Loader2,
@@ -251,12 +252,7 @@ export function EditorPane({
               onChange={(v) => onInputChange(v ?? "")}
               options={editorOptions}
               theme={resolvedTheme === "dark" ? "vs-dark" : "light"}
-              loading={
-                <div className="flex items-center justify-center h-full gap-2 text-muted-foreground">
-                  <Loader2 className="h-5 w-5 animate-spin" />
-                  <span className="text-sm">Loading editor...</span>
-                </div>
-              }
+              loading={<EditorSkeleton />}
             />
           )}
         </div>
@@ -269,7 +265,6 @@ export function EditorPane({
         />
       </div>
 
-      {/* Expand Dialog */}
       <Dialog open={isExpanded} onOpenChange={setIsExpanded}>
         <DialogContent className="!max-w-[95vw] !w-[95vw] h-[95vh] flex flex-col overflow-hidden">
           <DialogHeader className="flex-shrink-0">
@@ -339,12 +334,7 @@ export function EditorPane({
                     onChange={(v) => onInputChange(v ?? "")}
                     options={editorOptions}
                     theme={resolvedTheme === "dark" ? "vs-dark" : "light"}
-                    loading={
-                      <div className="flex items-center justify-center h-full gap-2 text-muted-foreground">
-                        <Loader2 className="h-5 w-5 animate-spin" />
-                        <span className="text-sm">Loading editor...</span>
-                      </div>
-                    }
+                    loading={<EditorSkeleton />}
                   />
                 )}
               </div>

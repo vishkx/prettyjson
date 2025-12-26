@@ -1,3 +1,5 @@
+"use client";
+
 import { useState } from "react";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -19,8 +21,9 @@ import {
   DialogTitle,
 } from "../ui/dialog";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
+import { Skeleton } from "../ui/skeleton";
 import { useShareStore } from "@/stores";
-import { Copy, ExternalLink, Clock, X, Check } from "lucide-react";
+import { Copy, ExternalLink, Clock, X, Check, Loader2 } from "lucide-react";
 
 interface ShareDialogProps {
   isOpen: boolean;
@@ -83,9 +86,34 @@ export function ShareDialog({ isOpen, onClose, jsonData }: ShareDialogProps) {
         </DialogHeader>
 
         <div className="p-4">
-          {!isSharing ? (
+          {isGenerating ? (
             <div className="space-y-6">
-              {/* Title Section */}
+              <div className="text-center space-y-3 py-4">
+                <div className="relative w-12 h-12 mx-auto">
+                  <Skeleton className="w-12 h-12 rounded-full" />
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <Loader2 className="h-6 w-6 text-primary animate-spin" />
+                  </div>
+                </div>
+                <Skeleton className="h-6 w-48 mx-auto" />
+                <Skeleton className="h-4 w-64 mx-auto" />
+              </div>
+
+              <div className="space-y-3">
+                <Skeleton className="h-4 w-24" />
+                <div className="flex space-x-2">
+                  <Skeleton className="h-10 flex-1" />
+                  <Skeleton className="h-10 w-10" />
+                </div>
+                <Skeleton className="h-3 w-48" />
+              </div>
+
+              <p className="text-sm text-center text-muted-foreground animate-pulse">
+                Creating your shareable link...
+              </p>
+            </div>
+          ) : !isSharing ? (
+            <div className="space-y-6">
               <div className="space-y-3">
                 <Label htmlFor="title" className="text-sm font-medium">
                   Title (optional)
@@ -103,7 +131,6 @@ export function ShareDialog({ isOpen, onClose, jsonData }: ShareDialogProps) {
                 </p>
               </div>
 
-              {/* Expiration Section */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between p-4 border rounded-lg bg-muted/30">
                   <div className="flex items-center space-x-3">
@@ -158,7 +185,6 @@ export function ShareDialog({ isOpen, onClose, jsonData }: ShareDialogProps) {
             </div>
           ) : (
             <div className="space-y-6">
-              {/* Success State */}
               <div className="text-center space-y-2 py-4">
                 <div className="w-12 h-12 mx-auto bg-green-100 dark:bg-green-900/20 rounded-full flex items-center justify-center">
                   <Copy className="h-6 w-6 text-green-600 dark:text-green-400" />
@@ -171,7 +197,6 @@ export function ShareDialog({ isOpen, onClose, jsonData }: ShareDialogProps) {
                 </p>
               </div>
 
-              {/* URL Section */}
               <div className="space-y-3">
                 <Label className="text-sm font-medium">Shareable URL</Label>
                 <div className="flex space-x-2">
@@ -215,7 +240,6 @@ export function ShareDialog({ isOpen, onClose, jsonData }: ShareDialogProps) {
                 </p>
               </div>
 
-              {/* Action Buttons */}
               <div className="flex space-x-3">
                 <Button
                   variant="outline"
