@@ -11,48 +11,43 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { JsonTreeSkeleton } from "@/components/custom/skeletons";
-import { Slider } from "@/components/ui/slider";
-import { Switch } from "@/components/ui/switch";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { JsonViewOptionsContent } from "./json-view-options-content";
 import { useSettingsStore, type DownloadFormat } from "@/stores";
 import JsonView from "@uiw/react-json-view";
 import { lightTheme } from "@uiw/react-json-view/light";
 import { vscodeTheme } from "@uiw/react-json-view/vscode";
 import {
-  ArrowDownAZ,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
   Check,
   ChevronDown,
-  ChevronDownSquare,
   ChevronUp,
-  ChevronUpSquare,
   Copy,
   Download,
   FileText,
-  Hash,
   Loader2,
   Maximize2,
-  Palette,
   RotateCcw,
   Search,
   Share2,
   Sliders,
   TreePine,
   TriangleAlert,
-  Type,
   X,
-  Zap,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -85,6 +80,7 @@ export function OutputPane({
   const [isCopying, setIsCopying] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
   const [showDownloadOptions, setShowDownloadOptions] = useState(false);
+  const [isOptionsDrawerOpen, setIsOptionsDrawerOpen] = useState(false);
   // Find UI state
   const [isFindOpen, setIsFindOpen] = useState(false);
   const [findQuery, setFindQuery] = useState("");
@@ -388,232 +384,55 @@ export function OutputPane({
           </div>
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-1">
-              <Popover>
-                <PopoverTrigger asChild>
+              <Drawer
+                direction="right"
+                open={isOptionsDrawerOpen}
+                onOpenChange={setIsOptionsDrawerOpen}
+              >
+                <DrawerTrigger asChild>
                   <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
                     <Sliders className="size-4" />
                   </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-96 p-4" align="end">
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <h4 className="font-medium text-sm">JSON View Options</h4>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={resetToDefaults}
-                        className="h-6 px-2 text-xs"
-                      >
-                        <RotateCcw className="size-3 mr-1" />
-                        Reset
-                      </Button>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label className="text-xs font-medium text-muted-foreground">
-                        TREE VIEW
-                      </Label>
-                      <div className="flex gap-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() =>
-                            setCollapsedLevel(Number.MAX_SAFE_INTEGER)
-                          }
-                          className="h-7 px-2 text-xs flex-1"
-                          disabled={!hasOutput}
-                        >
-                          <ChevronUpSquare className="size-3 mr-1" />
-                          Expand all
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setCollapsedLevel(0)}
-                          className="h-7 px-2 text-xs flex-1"
-                          disabled={!hasOutput}
-                        >
-                          <ChevronDownSquare className="size-3 mr-1" />
-                          Collapse all
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() =>
-                            setCollapsedLevel(defaultValues.collapsedLevel)
-                          }
-                          className="h-7 px-2 text-xs flex-1"
-                          disabled={!hasOutput}
-                        >
-                          <RotateCcw className="size-3 mr-1" />
-                          Default
-                        </Button>
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label className="text-xs font-medium text-muted-foreground">
-                        PRESETS
-                      </Label>
-                      <div className="flex gap-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => applyPreset("compact")}
-                          className="h-7 px-2 text-xs flex-1"
-                        >
-                          <Zap className="size-3 mr-1" />
-                          Compact
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => applyPreset("detailed")}
-                          className="h-7 px-2 text-xs flex-1"
-                        >
-                          <Type className="size-3 mr-1" />
-                          Detailed
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => applyPreset("large")}
-                          className="h-7 px-2 text-xs flex-1"
-                        >
-                          <Palette className="size-3 mr-1" />
-                          Large
-                        </Button>
-                      </div>
-                    </div>
-
-                    <div className="space-y-4">
-                      <div className="space-y-3">
-                        <Label className="text-xs font-medium text-muted-foreground">
-                          DISPLAY
-                        </Label>
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <ArrowDownAZ className="size-4" />
-                            <Label htmlFor="sort-keys" className="text-sm">
-                              Sort Keys A-Z
-                            </Label>
-                          </div>
-                          <Switch
-                            id="sort-keys"
-                            checked={sortKeys}
-                            onCheckedChange={setSortKeys}
-                          />
-                        </div>
-
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <Type className="size-4" />
-                            <Label htmlFor="data-types" className="text-sm">
-                              Show Data Types
-                            </Label>
-                          </div>
-                          <Switch
-                            id="data-types"
-                            checked={showDataTypes}
-                            onCheckedChange={setShowDataTypes}
-                          />
-                        </div>
-
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <Hash className="size-4" />
-                            <Label htmlFor="object-size" className="text-sm">
-                              Show Object Size
-                            </Label>
-                          </div>
-                          <Switch
-                            id="object-size"
-                            checked={showObjectSize}
-                            onCheckedChange={setShowObjectSize}
-                          />
-                        </div>
-
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <Zap className="size-4" />
-                            <Label
-                              htmlFor="highlight-updates"
-                              className="text-sm"
-                            >
-                              Highlight Updates
-                            </Label>
-                          </div>
-                          <Switch
-                            id="highlight-updates"
-                            checked={highlightUpdates}
-                            onCheckedChange={setHighlightUpdates}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="space-y-3">
-                        <Label className="text-xs font-medium text-muted-foreground">
-                          LAYOUT
-                        </Label>
-                        <div className="space-y-3">
-                          <div className="space-y-2">
-                            <div className="flex items-center justify-between">
-                              <Label className="text-sm">Collapse Level</Label>
-                              <span className="text-xs font-mono bg-muted px-2 py-1 rounded">
-                                {collapsedLevel}
-                              </span>
-                            </div>
-                            <Slider
-                              value={[collapsedLevel]}
-                              onValueChange={(value) =>
-                                setCollapsedLevel(value[0])
-                              }
-                              max={5}
-                              min={0}
-                              step={1}
-                              className="w-full"
-                            />
-                          </div>
-
-                          <div className="space-y-2">
-                            <div className="flex items-center justify-between">
-                              <Label className="text-sm">Text Length</Label>
-                              <span className="text-xs font-mono bg-muted px-2 py-1 rounded">
-                                {textLength}
-                              </span>
-                            </div>
-                            <Slider
-                              value={[textLength]}
-                              onValueChange={(value) => setTextLength(value[0])}
-                              max={300}
-                              min={50}
-                              step={10}
-                              className="w-full"
-                            />
-                          </div>
-
-                          <div className="space-y-2">
-                            <div className="flex items-center justify-between">
-                              <Label className="text-sm">Font Size</Label>
-                              <span className="text-xs font-mono bg-muted px-2 py-1 rounded">
-                                {fontSize}px
-                              </span>
-                            </div>
-                            <Slider
-                              value={[fontSize]}
-                              onValueChange={(value) => setFontSize(value[0])}
-                              max={20}
-                              min={10}
-                              step={1}
-                              className="w-full"
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </PopoverContent>
-              </Popover>
+                </DrawerTrigger>
+                <DrawerContent className="h-full w-80 sm:w-96">
+                  <DrawerHeader className="flex flex-row items-center justify-between">
+                    <DrawerTitle>JSON View Options</DrawerTitle>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={resetToDefaults}
+                      className="h-6 px-2 text-xs"
+                    >
+                      <RotateCcw className="size-3 mr-1" />
+                      Reset
+                    </Button>
+                  </DrawerHeader>
+                  <JsonViewOptionsContent
+                    sortKeys={sortKeys}
+                    setSortKeys={setSortKeys}
+                    showDataTypes={showDataTypes}
+                    setShowDataTypes={setShowDataTypes}
+                    showObjectSize={showObjectSize}
+                    setShowObjectSize={setShowObjectSize}
+                    highlightUpdates={highlightUpdates}
+                    setHighlightUpdates={setHighlightUpdates}
+                    collapsedLevel={collapsedLevel}
+                    setCollapsedLevel={setCollapsedLevel}
+                    textLength={textLength}
+                    setTextLength={setTextLength}
+                    fontSize={fontSize}
+                    setFontSize={setFontSize}
+                    hasOutput={hasOutput}
+                    defaultCollapsedLevel={defaultValues.collapsedLevel}
+                    applyPreset={applyPreset}
+                  />
+                  <DrawerFooter>
+                    <DrawerClose asChild>
+                      <Button className="w-full">Done</Button>
+                    </DrawerClose>
+                  </DrawerFooter>
+                </DrawerContent>
+              </Drawer>
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
@@ -887,8 +706,12 @@ export function OutputPane({
                     )}
 
                     <div className="flex items-center gap-1">
-                      <Popover>
-                        <PopoverTrigger asChild>
+                      <Drawer
+                        direction="right"
+                        open={isOptionsDrawerOpen}
+                        onOpenChange={setIsOptionsDrawerOpen}
+                      >
+                        <DrawerTrigger asChild>
                           <Button
                             variant="ghost"
                             size="sm"
@@ -896,250 +719,47 @@ export function OutputPane({
                           >
                             <Sliders className="size-4" />
                           </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-96 p-4" align="end">
-                          <div className="space-y-4">
-                            <div className="flex items-center justify-between">
-                              <h4 className="font-medium text-sm">
-                                JSON View Options
-                              </h4>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={resetToDefaults}
-                                className="h-6 px-2 text-xs"
-                              >
-                                <RotateCcw className="size-3 mr-1" />
-                                Reset
-                              </Button>
-                            </div>
-
-                            <div className="space-y-2">
-                              <Label className="text-xs font-medium text-muted-foreground">
-                                TREE VIEW
-                              </Label>
-                              <div className="flex gap-2">
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() =>
-                                    setCollapsedLevel(Number.MAX_SAFE_INTEGER)
-                                  }
-                                  className="h-7 px-2 text-xs flex-1"
-                                  disabled={!hasOutput}
-                                >
-                                  <ChevronUpSquare className="size-3 mr-1" />
-                                  Expand all
-                                </Button>
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => setCollapsedLevel(0)}
-                                  className="h-7 px-2 text-xs flex-1"
-                                  disabled={!hasOutput}
-                                >
-                                  <ChevronDownSquare className="size-3 mr-1" />
-                                  Collapse all
-                                </Button>
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() =>
-                                    setCollapsedLevel(
-                                      defaultValues.collapsedLevel
-                                    )
-                                  }
-                                  className="h-7 px-2 text-xs flex-1"
-                                  disabled={!hasOutput}
-                                >
-                                  <RotateCcw className="size-3 mr-1" />
-                                  Default
-                                </Button>
-                              </div>
-                            </div>
-
-                            <div className="space-y-2">
-                              <Label className="text-xs font-medium text-muted-foreground">
-                                PRESETS
-                              </Label>
-                              <div className="flex gap-2">
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => applyPreset("compact")}
-                                  className="h-7 px-2 text-xs flex-1"
-                                >
-                                  <Zap className="size-3 mr-1" />
-                                  Compact
-                                </Button>
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => applyPreset("detailed")}
-                                  className="h-7 px-2 text-xs flex-1"
-                                >
-                                  <Type className="size-3 mr-1" />
-                                  Detailed
-                                </Button>
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => applyPreset("large")}
-                                  className="h-7 px-2 text-xs flex-1"
-                                >
-                                  <Palette className="size-3 mr-1" />
-                                  Large
-                                </Button>
-                              </div>
-                            </div>
-
-                            <div className="space-y-4">
-                              <div className="space-y-3">
-                                <Label className="text-xs font-medium text-muted-foreground">
-                                  DISPLAY
-                                </Label>
-                                <div className="flex items-center justify-between">
-                                  <div className="flex items-center gap-2">
-                                    <ArrowDownAZ className="size-4" />
-                                    <Label
-                                      htmlFor="dialog-sort-keys"
-                                      className="text-sm"
-                                    >
-                                      Sort Keys A-Z
-                                    </Label>
-                                  </div>
-                                  <Switch
-                                    id="dialog-sort-keys"
-                                    checked={sortKeys}
-                                    onCheckedChange={setSortKeys}
-                                  />
-                                </div>
-
-                                <div className="flex items-center justify-between">
-                                  <div className="flex items-center gap-2">
-                                    <Type className="size-4" />
-                                    <Label
-                                      htmlFor="data-types"
-                                      className="text-sm"
-                                    >
-                                      Show Data Types
-                                    </Label>
-                                  </div>
-                                  <Switch
-                                    id="data-types"
-                                    checked={showDataTypes}
-                                    onCheckedChange={setShowDataTypes}
-                                  />
-                                </div>
-
-                                <div className="flex items-center justify-between">
-                                  <div className="flex items-center gap-2">
-                                    <Hash className="size-4" />
-                                    <Label
-                                      htmlFor="object-size"
-                                      className="text-sm"
-                                    >
-                                      Show Object Size
-                                    </Label>
-                                  </div>
-                                  <Switch
-                                    id="object-size"
-                                    checked={showObjectSize}
-                                    onCheckedChange={setShowObjectSize}
-                                  />
-                                </div>
-
-                                <div className="flex items-center justify-between">
-                                  <div className="flex items-center gap-2">
-                                    <Zap className="size-4" />
-                                    <Label
-                                      htmlFor="highlight-updates"
-                                      className="text-sm"
-                                    >
-                                      Highlight Updates
-                                    </Label>
-                                  </div>
-                                  <Switch
-                                    id="highlight-updates"
-                                    checked={highlightUpdates}
-                                    onCheckedChange={setHighlightUpdates}
-                                  />
-                                </div>
-                              </div>
-
-                              <div className="space-y-3">
-                                <Label className="text-xs font-medium text-muted-foreground">
-                                  LAYOUT
-                                </Label>
-                                <div className="space-y-3">
-                                  <div className="space-y-2">
-                                    <div className="flex items-center justify-between">
-                                      <Label className="text-sm">
-                                        Collapse Level
-                                      </Label>
-                                      <span className="text-xs font-mono bg-muted px-2 py-1 rounded">
-                                        {collapsedLevel}
-                                      </span>
-                                    </div>
-                                    <Slider
-                                      value={[collapsedLevel]}
-                                      onValueChange={(value) =>
-                                        setCollapsedLevel(value[0])
-                                      }
-                                      max={5}
-                                      min={0}
-                                      step={1}
-                                      className="w-full"
-                                    />
-                                  </div>
-
-                                  <div className="space-y-2">
-                                    <div className="flex items-center justify-between">
-                                      <Label className="text-sm">
-                                        Text Length
-                                      </Label>
-                                      <span className="text-xs font-mono bg-muted px-2 py-1 rounded">
-                                        {textLength}
-                                      </span>
-                                    </div>
-                                    <Slider
-                                      value={[textLength]}
-                                      onValueChange={(value) =>
-                                        setTextLength(value[0])
-                                      }
-                                      max={300}
-                                      min={50}
-                                      step={10}
-                                      className="w-full"
-                                    />
-                                  </div>
-
-                                  <div className="space-y-2">
-                                    <div className="flex items-center justify-between">
-                                      <Label className="text-sm">
-                                        Font Size
-                                      </Label>
-                                      <span className="text-xs font-mono bg-muted px-2 py-1 rounded">
-                                        {fontSize}px
-                                      </span>
-                                    </div>
-                                    <Slider
-                                      value={[fontSize]}
-                                      onValueChange={(value) =>
-                                        setFontSize(value[0])
-                                      }
-                                      max={20}
-                                      min={10}
-                                      step={1}
-                                      className="w-full"
-                                    />
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </PopoverContent>
-                      </Popover>
+                        </DrawerTrigger>
+                        <DrawerContent className="h-full w-80 sm:w-96">
+                          <DrawerHeader className="flex flex-row items-center justify-between">
+                            <DrawerTitle>JSON View Options</DrawerTitle>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={resetToDefaults}
+                              className="h-6 px-2 text-xs"
+                            >
+                              <RotateCcw className="size-3 mr-1" />
+                              Reset
+                            </Button>
+                          </DrawerHeader>
+                          <JsonViewOptionsContent
+                            sortKeys={sortKeys}
+                            setSortKeys={setSortKeys}
+                            showDataTypes={showDataTypes}
+                            setShowDataTypes={setShowDataTypes}
+                            showObjectSize={showObjectSize}
+                            setShowObjectSize={setShowObjectSize}
+                            highlightUpdates={highlightUpdates}
+                            setHighlightUpdates={setHighlightUpdates}
+                            collapsedLevel={collapsedLevel}
+                            setCollapsedLevel={setCollapsedLevel}
+                            textLength={textLength}
+                            setTextLength={setTextLength}
+                            fontSize={fontSize}
+                            setFontSize={setFontSize}
+                            hasOutput={hasOutput}
+                            defaultCollapsedLevel={defaultValues.collapsedLevel}
+                            applyPreset={applyPreset}
+                            idPrefix="dialog-"
+                          />
+                          <DrawerFooter>
+                            <DrawerClose asChild>
+                              <Button className="w-full">Done</Button>
+                            </DrawerClose>
+                          </DrawerFooter>
+                        </DrawerContent>
+                      </Drawer>
                     </div>
 
                     <div className="h-6 w-px bg-border"></div>
