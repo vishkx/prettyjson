@@ -11,7 +11,7 @@ export function Header() {
     <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-sm border-b border-border/50">
       <div className="mx-auto max-w-7xl flex items-center justify-between px-3 sm:px-6 lg:px-8 xl:px-12 py-3">
         <div className="flex items-center gap-2">
-          <MobileNav />
+          <MobileNav githubLink={<GitHubLink />} />
           <Link
             href="/"
             className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity"

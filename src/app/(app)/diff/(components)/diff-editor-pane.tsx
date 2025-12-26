@@ -123,6 +123,7 @@ export function DiffEditorPane({
     automaticLayout: true,
     quickSuggestions: false,
     padding: { top: 8 },
+    accessibilitySupport: "off" as const,
   };
 
   const EmptyState = () => (

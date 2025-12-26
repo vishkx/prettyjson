@@ -9,12 +9,11 @@ import {
 } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Menu } from "lucide-react";
-import { GitHubLink } from "@/components/custom/github-link";
 import { ThemeColorToggle } from "@/components/custom/theme-color-toggle";
 import { AnimatedThemeToggler } from "@/components/custom/animated-theme-toggler";
 import { Separator } from "@/components/ui/separator";
 
-export function MobileNav() {
+export function MobileNav({ githubLink }: { githubLink: React.ReactNode }) {
   return (
     <Sheet>
       <SheetTrigger asChild>
@@ -40,7 +39,7 @@ export function MobileNav() {
           </div>
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium">Source Code</span>
-            <GitHubLink />
+            {githubLink}
           </div>
         </div>
       </SheetContent>
