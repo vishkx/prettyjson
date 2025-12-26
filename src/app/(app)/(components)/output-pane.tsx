@@ -31,6 +31,7 @@ import JsonView from "@uiw/react-json-view";
 import { lightTheme } from "@uiw/react-json-view/light";
 import { vscodeTheme } from "@uiw/react-json-view/vscode";
 import {
+  ArrowDownAZ,
   Check,
   ChevronDown,
   ChevronDownSquare,
@@ -76,7 +77,8 @@ export function OutputPane({
   isFormatting = false,
   isAutoFormatting = false,
 }: OutputPaneProps) {
-  const { downloadFormat, downloadFilename } = useSettingsStore();
+  const { sortKeys, setSortKeys, downloadFormat, downloadFilename } =
+    useSettingsStore();
   const hasOutput = useMemo(() => output.trim().length > 0, [output]);
   const [isCopied, setIsCopied] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -468,6 +470,20 @@ export function OutputPane({
                         <Label className="text-xs font-medium text-muted-foreground">
                           DISPLAY
                         </Label>
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <ArrowDownAZ className="size-4" />
+                            <Label htmlFor="sort-keys" className="text-sm">
+                              Sort Keys A-Z
+                            </Label>
+                          </div>
+                          <Switch
+                            id="sort-keys"
+                            checked={sortKeys}
+                            onCheckedChange={setSortKeys}
+                          />
+                        </div>
+
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
                             <Type className="size-4" />
@@ -961,6 +977,23 @@ export function OutputPane({
                                 <Label className="text-xs font-medium text-muted-foreground">
                                   DISPLAY
                                 </Label>
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center gap-2">
+                                    <ArrowDownAZ className="size-4" />
+                                    <Label
+                                      htmlFor="dialog-sort-keys"
+                                      className="text-sm"
+                                    >
+                                      Sort Keys A-Z
+                                    </Label>
+                                  </div>
+                                  <Switch
+                                    id="dialog-sort-keys"
+                                    checked={sortKeys}
+                                    onCheckedChange={setSortKeys}
+                                  />
+                                </div>
+
                                 <div className="flex items-center justify-between">
                                   <div className="flex items-center gap-2">
                                     <Type className="size-4" />

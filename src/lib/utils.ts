@@ -20,3 +20,28 @@ export const SAMPLE_JSON = {
 export function getSampleJsonString(space: number = 2): string {
   return JSON.stringify(SAMPLE_JSON, null, space);
 }
+
+/**
+ * Recursively sorts all object keys alphabetically.
+ * Works with nested objects and arrays.
+ */
+export function sortKeysRecursively<T>(obj: T): T {
+  if (obj === null || typeof obj !== "object") {
+    return obj;
+  }
+
+  if (Array.isArray(obj)) {
+    return obj.map(sortKeysRecursively) as T;
+  }
+
+  const sortedKeys = Object.keys(obj).sort((a, b) =>
+    a.toLowerCase().localeCompare(b.toLowerCase())
+  );
+
+  const sortedObj: Record<string, unknown> = {};
+  for (const key of sortedKeys) {
+    sortedObj[key] = sortKeysRecursively((obj as Record<string, unknown>)[key]);
+  }
+
+  return sortedObj as T;
+}

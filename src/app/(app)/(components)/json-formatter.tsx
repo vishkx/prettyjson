@@ -7,7 +7,7 @@ import {
   ResizablePanelGroup,
 } from "@/components/ui/resizable";
 import { useSettingsStore, type DownloadFormat } from "@/stores";
-import { getSampleJsonString } from "@/lib/utils";
+import { getSampleJsonString, sortKeysRecursively } from "@/lib/utils";
 import JSON5 from "json5";
 import { useTheme } from "next-themes";
 import { useCallback, useEffect, useState } from "react";
@@ -25,7 +25,8 @@ export function JsonFormatter() {
   const [isAutoFormatting, setIsAutoFormatting] = useState(false);
   const [activeMode, setActiveMode] = useState<"pretty" | "minify">("pretty");
   const [isShareDialogOpen, setIsShareDialogOpen] = useState(false);
-  const { indent, downloadFormat, downloadFilename } = useSettingsStore();
+  const { indent, sortKeys, downloadFormat, downloadFilename } =
+    useSettingsStore();
 
   // Auto-format output when input changes based on active mode
   useEffect(() => {
@@ -41,7 +42,10 @@ export function JsonFormatter() {
 
     const timeoutId = setTimeout(() => {
       try {
-        const parsed = JSON.parse(input);
+        let parsed = JSON.parse(input);
+        if (sortKeys) {
+          parsed = sortKeysRecursively(parsed);
+        }
         if (activeMode === "pretty") {
           const formatted = JSON.stringify(parsed, null, indent);
           setOutput(formatted);
@@ -64,7 +68,7 @@ export function JsonFormatter() {
       clearTimeout(timeoutId);
       setIsAutoFormatting(false);
     };
-  }, [input, activeMode, indent, isFormatting]);
+  }, [input, activeMode, indent, sortKeys, isFormatting]);
 
   function pasteExample() {
     setInput(getSampleJsonString(2));
@@ -76,7 +80,10 @@ export function JsonFormatter() {
     try {
       setIsFormatting(true);
       setError(null);
-      const parsed = JSON.parse(input);
+      let parsed = JSON.parse(input);
+      if (sortKeys) {
+        parsed = sortKeysRecursively(parsed);
+      }
       const pretty = JSON.stringify(parsed, null, indent);
       setOutput(pretty);
       toast.success("Formatted JSON");
@@ -88,7 +95,7 @@ export function JsonFormatter() {
     } finally {
       setIsFormatting(false);
     }
-  }, [input, indent]);
+  }, [input, indent, sortKeys]);
 
   const copyOutput = useCallback(async () => {
     try {
