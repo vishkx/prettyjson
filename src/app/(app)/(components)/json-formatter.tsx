@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/resizable";
 import { useSettingsStore, type DownloadFormat } from "@/stores";
 import { getSampleJsonString, sortKeysRecursively } from "@/lib/utils";
+import { useTour } from "@/hooks/use-tour";
 import JSON5 from "json5";
 import { useTheme } from "next-themes";
 import { useCallback, useEffect, useState } from "react";
@@ -27,6 +28,11 @@ export function JsonFormatter() {
   const [isShareDialogOpen, setIsShareDialogOpen] = useState(false);
   const { indent, sortKeys, downloadFormat, downloadFilename } =
     useSettingsStore();
+  const { startTourIfFirstTime } = useTour();
+
+  useEffect(() => {
+    startTourIfFirstTime();
+  }, [startTourIfFirstTime]);
 
   // Auto-format output when input changes based on active mode
   useEffect(() => {

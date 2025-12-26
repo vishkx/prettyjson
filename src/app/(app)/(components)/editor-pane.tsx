@@ -191,7 +191,10 @@ export function EditorPane({
             </div>
           )}
         </div>
-        <div className="flex items-center gap-1 sm:gap-2">
+        <div
+          className="flex items-center gap-1 sm:gap-2"
+          id="tour-editor-actions"
+        >
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
@@ -325,6 +328,7 @@ export function EditorPane({
 
       <div className="relative" {...dragHandlers}>
         <div
+          id="tour-editor-pane"
           className={`h-[60vh] md:h-[70vh] rounded-md overflow-hidden relative border border-muted`}
         >
           {isEmpty ? (

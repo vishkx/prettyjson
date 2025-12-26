@@ -383,7 +383,7 @@ export function OutputPane({
             <span className="hidden sm:inline">Tree</span>
           </div>
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1" id="tour-output-settings">
               <Drawer
                 direction="right"
                 open={isOptionsDrawerOpen}
@@ -452,7 +452,7 @@ export function OutputPane({
 
             <div className="h-6 w-px bg-border"></div>
 
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1" id="tour-output-actions">
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
@@ -581,6 +581,7 @@ export function OutputPane({
               </div>
             )}
             <Card
+              id="tour-output-pane"
               ref={inlineContainerRef}
               className="h-full overflow-auto p-4 rounded-md border ring-0"
             >

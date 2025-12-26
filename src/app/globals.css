@@ -116,6 +116,59 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+/* Driver.js Dark Mode Overrides */
+.dark .driver-popover {
+  background-color: var(--popover);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+}
+
+.dark .driver-popover-title {
+  color: var(--foreground);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.dark .driver-popover-description {
+  color: var(--muted-foreground);
+}
+
+.dark .driver-popover-progress-text {
+  color: var(--muted-foreground);
+}
+
+.dark .driver-popover-footer button {
+  background-color: var(--secondary);
+  color: var(--secondary-foreground);
+  border: 1px solid var(--border);
+  text-shadow: none;
+}
+
+.dark .driver-popover-footer button:hover {
+  background-color: var(--accent);
+}
+
+.dark .driver-popover-arrow-side-left.driver-popover-arrow {
+  border-left-color: var(--popover);
+}
+
+.dark .driver-popover-arrow-side-right.driver-popover-arrow {
+  border-right-color: var(--popover);
+}
+
+.dark .driver-popover-arrow-side-top.driver-popover-arrow {
+  border-top-color: var(--popover);
+}
+
+.dark .driver-popover-arrow-side-bottom.driver-popover-arrow {
+  border-bottom-color: var(--popover);
+}
+
+/* Remove default white text-shadow from buttons if present */
+.driver-popover-footer button {
+  text-shadow: none !important;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

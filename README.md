@@ -119,8 +119,7 @@ Try it now at **[prettyjson.sitestash.org](https://prettyjson.sitestash.org)**
 ### UX Improvements
 
 - [ ] **Onboarding Tour** — Guide new users through features
-- [ ] **Mobile Experience** — Improve touch interactions and layout
-- [ ] **Keyboard Navigation** — Full keyboard accessibility
+- [x] **Mobile Experience** — Improve touch interactions and layout
 
 ---
 
