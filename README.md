@@ -91,7 +91,7 @@ Try it now at **[prettyjson.sitestash.org](https://prettyjson.sitestash.org)**
 
 ---
 
-## � Roadmap / TODO
+## 📋 Roadmap / TODO
 
 ### Quick Wins
 
@@ -124,7 +124,7 @@ Try it now at **[prettyjson.sitestash.org](https://prettyjson.sitestash.org)**
 
 ---
 
-## �🛠️ Tech Stack
+## 🛠️ Tech Stack
 
 | Category             | Technology                                                                       |
 | -------------------- | -------------------------------------------------------------------------------- |
