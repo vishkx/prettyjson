@@ -142,7 +142,7 @@ export function EditorPane({
     <div className="absolute inset-0 grid place-items-center bg-muted/30 border border-dashed border-muted-foreground/30 rounded-md">
       <div className="text-center text-muted-foreground leading-relaxed">
         <FileText className="mx-auto size-12 opacity-60" />
-        <p className="mt-3 px-4 text-sm sm:text-base font-medium">
+        <p className="mt-3 px-4 text-sm font-medium">
           Start by pasting JSON, typing, or dropping a file
         </p>
         <div className="mt-4 flex items-center justify-center gap-2">
