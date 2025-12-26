@@ -647,7 +647,10 @@ export function OutputPane({
           <div className="flex-1 flex flex-col min-h-0 overflow-hidden gap-2">
             <DialogHeader className="flex-shrink-0 p-4 pb-2 border-b">
               <div className="flex items-center gap-10">
-                <DialogTitle>Formatted JSON - Full Screen</DialogTitle>
+                <DialogTitle>
+                  Formatted{" "}
+                  <span className="hidden sm:inline"> JSON - Full Screen</span>
+                </DialogTitle>
                 <div className="flex items-center gap-4">
                   <div className="inline-flex items-center gap-2 text-sm text-muted-foreground">
                     <TreePine className="h-4 w-4" />
@@ -844,11 +847,11 @@ export function OutputPane({
                 </div>
               </div>
             </DialogHeader>
-            <div className="flex-1 flex flex-col min-h-0 overflow-hidden px-6 pb-6 gap-2">
+            <div className="flex-1 flex flex-col min-h-0 overflow-hidden px-2 sm:px-6 pb-6 gap-2">
               <div className="flex-1 min-h-0 flex flex-col">
                 <Card
                   ref={dialogContainerRef}
-                  className="flex-1 min-h-0 overflow-auto p-4 rounded-md h-full"
+                  className="flex-1 min-h-0 overflow-auto p-4 rounded-md h-full border ring-0"
                 >
                   {isFormatting ? (
                     <div className="space-y-4">
