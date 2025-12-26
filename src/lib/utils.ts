@@ -47,11 +47,38 @@ export function sortKeysRecursively<T>(obj: T): T {
 }
 
 /**
+ * Checks if a string is already an escaped JSON string.
+ * An escaped JSON string starts and ends with quotes and contains escape sequences.
+ */
+export function isAlreadyEscaped(input: string): boolean {
+  const trimmed = input.trim();
+
+  // Must start and end with double quotes
+  if (!trimmed.startsWith('"') || !trimmed.endsWith('"')) {
+    return false;
+  }
+
+  // Try to parse it - if it parses to a string, it's escaped
+  try {
+    const parsed = JSON.parse(trimmed);
+    // If parsing succeeds and the result is a string, it's already escaped
+    return typeof parsed === "string";
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Escapes a JSON string for embedding within another string.
  * Converts: {"name": "John"} → "{\"name\": \"John\"}"
+ * Will not escape if already escaped.
  */
 export function escapeJsonString(input: string): string {
-  // If the input looks like it's trying to be escaped already, just escape the whole thing
+  // Check if already escaped to prevent double-escaping
+  if (isAlreadyEscaped(input)) {
+    return input;
+  }
+
   return JSON.stringify(input);
 }
 

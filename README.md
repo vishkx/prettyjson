@@ -97,13 +97,12 @@ Try it now at **[prettyjson.sitestash.org](https://prettyjson.sitestash.org)**
 
 - [x] **Sort Keys** — Alphabetically sort object keys for consistency
 - [x] **Escape/Unescape Strings** — Handle escaped JSON strings
-- [ ] **Keyboard Shortcuts Help** — In-app modal showing all shortcuts (`?` key)
-- [ ] **Undo After Clear** — Recover accidentally cleared input
+- [x] **Keyboard Shortcuts Help** — In-app modal showing all shortcuts (`?` key)
 - [ ] **Sync Editor and Output Pane Themes** — Ensure both panes follow the selected global theme
 
 ### Medium Priority
 
-- [ ] **Fetch from URL** — Import JSON directly from an API endpoint
+- [x] **Fetch from URL** — Import JSON directly from an API endpoint
 - [ ] **JSON Repair** — Auto-fix common errors (trailing commas, unquoted keys, single quotes)
 - [ ] **Recent History** — Store and access last 5 JSONs in localStorage
 - [ ] **Flatten/Unflatten** — Convert nested objects to flat key-value pairs

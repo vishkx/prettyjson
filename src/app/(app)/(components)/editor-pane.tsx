@@ -7,6 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { FetchUrlDialog } from "@/components/dialogs/fetch-url-dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,7 +26,10 @@ import Editor from "@monaco-editor/react";
 import "@/lib/monaco"; // Initialize Monaco with self-hosted files
 import { EditorSkeleton } from "@/components/custom/skeletons";
 import {
+  Check,
+  Copy,
   FileText,
+  Globe,
   Loader2,
   Maximize2,
   MoreHorizontal,
@@ -35,7 +39,11 @@ import {
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useCallback, useMemo, useRef, useState } from "react";
-import { escapeJsonString, unescapeJsonString } from "@/lib/utils";
+import {
+  escapeJsonString,
+  unescapeJsonString,
+  isAlreadyEscaped,
+} from "@/lib/utils";
 import { toast } from "sonner";
 
 type EditorPaneProps = {
@@ -59,6 +67,20 @@ export function EditorPane({
   const { resolvedTheme } = useTheme();
   const [isExpanded, setIsExpanded] = useState(false);
   const [isUploadingFile, setIsUploadingFile] = useState(false);
+  const [isFetchUrlOpen, setIsFetchUrlOpen] = useState(false);
+  const [isCopied, setIsCopied] = useState(false);
+
+  const handleCopy = async () => {
+    if (isEmpty) return;
+    try {
+      await navigator.clipboard.writeText(input);
+      setIsCopied(true);
+      toast.success("Copied to clipboard");
+      setTimeout(() => setIsCopied(false), 2000);
+    } catch {
+      toast.error("Failed to copy");
+    }
+  };
 
   const readFileIntoEditor = useCallback(
     async (file: File, resetInputEl?: HTMLInputElement | null) => {
@@ -173,6 +195,30 @@ export function EditorPane({
           <Tooltip>
             <TooltipTrigger asChild>
               <Button
+                variant={isCopied ? "default" : "ghost"}
+                size="sm"
+                onClick={handleCopy}
+                disabled={isEmpty}
+                className={`h-8 w-8 p-0 ${
+                  isCopied
+                    ? "bg-green-500/10 hover:bg-green-500/20 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800"
+                    : ""
+                }`}
+              >
+                {isCopied ? (
+                  <Check className="h-4 w-4" />
+                ) : (
+                  <Copy className="h-4 w-4" />
+                )}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <p>{isCopied ? "Copied!" : "Copy to clipboard"}</p>
+            </TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => setIsExpanded(true)}
@@ -226,9 +272,17 @@ export function EditorPane({
                 Clear Input
               </DropdownMenuItem>
               <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => setIsFetchUrlOpen(true)}>
+                <Globe className="mr-2 h-4 w-4" />
+                Fetch from URL
+              </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => {
                   if (!isEmpty) {
+                    if (isAlreadyEscaped(input)) {
+                      toast.info("Already escaped");
+                      return;
+                    }
                     const escaped = escapeJsonString(input);
                     onInputChange(escaped);
                     toast.success("String escaped");
@@ -315,6 +369,30 @@ export function EditorPane({
                 )}
               </div>
               <div className="flex items-center gap-2">
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant={isCopied ? "default" : "ghost"}
+                      size="sm"
+                      onClick={handleCopy}
+                      disabled={isEmpty}
+                      className={`h-8 w-8 p-0 ${
+                        isCopied
+                          ? "bg-green-500/10 hover:bg-green-500/20 text-green-700 dark:text-green-400 border-green-200 dark:border-green-800"
+                          : ""
+                      }`}
+                    >
+                      {isCopied ? (
+                        <Check className="h-4 w-4" />
+                      ) : (
+                        <Copy className="h-4 w-4" />
+                      )}
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>{isCopied ? "Copied!" : "Copy to clipboard"}</p>
+                  </TooltipContent>
+                </Tooltip>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
@@ -345,6 +423,11 @@ export function EditorPane({
                     <DropdownMenuItem onClick={clearInput} disabled={isEmpty}>
                       <X className="mr-2 h-4 w-4" />
                       Clear Input
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={() => setIsFetchUrlOpen(true)}>
+                      <Globe className="mr-2 h-4 w-4" />
+                      Fetch from URL
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -380,6 +463,12 @@ export function EditorPane({
           </div>
         </DialogContent>
       </Dialog>
+
+      <FetchUrlDialog
+        open={isFetchUrlOpen}
+        onOpenChange={setIsFetchUrlOpen}
+        onJsonFetched={onInputChange}
+      />
     </div>
   );
 }
