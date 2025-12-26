@@ -66,6 +66,7 @@ Try it now at **[prettyjson.sitestash.org](https://prettyjson.sitestash.org)**
 - **Dark/Light Mode** — System-aware theme with animated toggle
 - **Word Wrap Toggle** — Enable/disable word wrapping in the editor
 - **Fullscreen Mode** — Expand the editor to fullscreen for focused editing
+- **Skeleton Loaders** — Professional loading states for smooth UX
 
 ### Input Options
 
@@ -76,9 +77,11 @@ Try it now at **[prettyjson.sitestash.org](https://prettyjson.sitestash.org)**
 
 ### Output Options
 
+- **Interactive Tree View** — Collapsible/expandable JSON tree with search
 - **Copy to Clipboard** — Quickly copy formatted output
 - **Download** — Export as `.json` or `.json5` files with custom filename
 - **Share Links** — Generate shareable URLs with expiring links (1 hour, 1 day, 1 week)
+- **Customizable Display** — Toggle data types, object sizes, font size, and more
 
 ### Progressive Web App (PWA)
 
@@ -88,19 +91,68 @@ Try it now at **[prettyjson.sitestash.org](https://prettyjson.sitestash.org)**
 
 ---
 
-## 🛠️ Tech Stack
+## � Roadmap / TODO
+
+### Quick Wins
+
+- [ ] **Sort Keys** — Alphabetically sort object keys for consistency
+- [ ] **Escape/Unescape Strings** — Handle escaped JSON strings
+- [ ] **Keyboard Shortcuts Help** — In-app modal showing all shortcuts (`?` key)
+- [ ] **Undo After Clear** — Recover accidentally cleared input
+
+### Medium Priority
+
+- [ ] **Fetch from URL** — Import JSON directly from an API endpoint
+- [ ] **JSON Repair** — Auto-fix common errors (trailing commas, unquoted keys, single quotes)
+- [ ] **Recent History** — Store and access last 5 JSONs in localStorage
+- [ ] **Flatten/Unflatten** — Convert nested objects to flat key-value pairs
+
+### Larger Features
+
+- [ ] **JSON Diff/Compare** — Side-by-side comparison of two JSON objects
+- [ ] **JSON Path Query** — Filter JSON with JSONPath/JMESPath syntax
+- [ ] **Convert to Other Formats** — Export to YAML, CSV, TypeScript interfaces
+- [ ] **JSON Schema Validation** — Validate JSON against a schema
+- [ ] **JWT Decoder** — Decode and display JWT tokens
+- [ ] **Multiple Tabs** — Work with multiple JSON files simultaneously
+
+### UX Improvements
+
+- [ ] **Onboarding Tour** — Guide new users through features
+- [ ] **Mobile Experience** — Improve touch interactions and layout
+- [ ] **Keyboard Navigation** — Full keyboard accessibility
+
+---
+
+## �🛠️ Tech Stack
 
 | Category             | Technology                                                                       |
 | -------------------- | -------------------------------------------------------------------------------- |
-| **Framework**        | [Next.js 16](https://nextjs.org) (App Router)                                    |
+| **Framework**        | [Next.js 16](https://nextjs.org) (App Router, Server Components)                 |
 | **Language**         | TypeScript                                                                       |
 | **Styling**          | [Tailwind CSS 4](https://tailwindcss.com)                                        |
 | **UI Library**       | [shadcn/ui](https://ui.shadcn.com)                                               |
 | **Code Editor**      | [Monaco Editor](https://microsoft.github.io/monaco-editor/)                      |
 | **JSON Tree View**   | [@uiw/react-json-view](https://github.com/uiwjs/react-json-view)                 |
 | **State Management** | [Zustand](https://zustand-demo.pmnd.rs/)                                         |
+| **URL State**        | [nuqs](https://nuqs.47ng.com/)                                                   |
 | **Database**         | [Neon PostgreSQL](https://neon.tech/) + [Drizzle ORM](https://orm.drizzle.team/) |
 | **Hosting**          | [Vercel](https://vercel.com)                                                     |
+
+---
+
+## 🏗️ Architecture
+
+This project follows a **server-first component architecture**:
+
+- **Server Components** (default) — Layouts, pages, headers, footers, and static content
+- **Client Components** — Only where interactivity is required (editor, tree view, dialogs)
+
+This maximizes performance by:
+
+- Reducing JavaScript bundle size
+- Enabling streaming SSR
+- Improving initial page load times
 
 ---
 
@@ -186,37 +238,46 @@ Then open [http://localhost:3000](http://localhost:3000) in your browser.
 ```
 src/
 ├── app/
-│   ├── (app)/              # Main application routes
-│   │   ├── (components)/   # Page-specific components
-│   │   │   ├── editor-pane.tsx
-│   │   │   ├── output-pane.tsx
-│   │   │   └── shared-json-loader.tsx
-│   │   ├── layout.tsx      # App layout with header/footer
-│   │   └── page.tsx        # Main JSON formatter page
+│   ├── (app)/                    # Main application routes
+│   │   ├── (components)/         # Page-specific components
+│   │   │   ├── editor-pane.tsx   # Monaco editor (client)
+│   │   │   ├── output-pane.tsx   # JSON tree view (client)
+│   │   │   ├── json-formatter.tsx # Main formatter logic (client)
+│   │   │   ├── page-header.tsx   # Static header (server)
+│   │   │   └── shared-json-loader.tsx # URL share loader (client)
+│   │   ├── layout.tsx            # App layout (server)
+│   │   ├── loading.tsx           # Loading skeleton (server)
+│   │   └── page.tsx              # Main page (server)
 │   ├── api/
-│   │   ├── cron/           # Scheduled cleanup jobs
-│   │   └── share/          # Share link API endpoints
-│   ├── layout.tsx          # Root layout with providers
-│   ├── manifest.ts         # PWA manifest
-│   ├── robots.ts           # SEO robots.txt
-│   └── sitemap.ts          # SEO sitemap
+│   │   ├── cron/                 # Scheduled cleanup jobs
+│   │   └── share/                # Share link API endpoints
+│   ├── layout.tsx                # Root layout with providers
+│   ├── manifest.ts               # PWA manifest
+│   ├── robots.ts                 # SEO robots.txt
+│   └── sitemap.ts                # SEO sitemap
 ├── components/
-│   ├── custom/             # Custom components
-│   ├── dialogs/            # Dialog components (share, settings)
-│   ├── seo/                # SEO components
-│   └── ui/                 # shadcn/ui components
+│   ├── custom/                   # Custom components
+│   │   ├── skeletons.tsx         # Skeleton loaders (server)
+│   │   ├── animated-theme-toggler.tsx
+│   │   ├── theme-color-toggle.tsx
+│   │   └── ...
+│   ├── dialogs/                  # Dialog components (share, download)
+│   ├── layout/                   # Header & footer (server)
+│   ├── seo/                      # SEO components
+│   └── ui/                       # shadcn/ui components
 ├── db/
-│   ├── index.ts            # Database connection
-│   └── schema.ts           # Drizzle schema definitions
-├── hooks/                  # Custom React hooks
+│   ├── index.ts                  # Database connection
+│   └── schema.ts                 # Drizzle schema definitions
+├── hooks/                        # Custom React hooks
 ├── lib/
-│   ├── config.ts           # Site configuration & SEO
-│   └── utils.ts            # Utility functions
-├── services/               # API service functions
-├── stores/                 # Zustand state stores
-│   ├── settings-store.ts   # User preferences
-│   └── share-store.ts      # Share functionality state
-└── types/                  # TypeScript type definitions
+│   ├── config.ts                 # Site configuration & SEO
+│   ├── monaco.ts                 # Monaco editor setup
+│   └── utils.ts                  # Utility functions
+├── services/                     # API service functions
+├── stores/                       # Zustand state stores
+│   ├── settings-store.ts         # User preferences
+│   └── share-store.ts            # Share functionality state
+└── context/                      # React context providers
 ```
 
 ---
