@@ -213,6 +213,7 @@ export default function RootLayout({
         <JsonLd />
       </head>
       <body
+        suppressHydrationWarning
         className={[
           jetbrainsMono.variable,
           architectsDaughter.variable,
