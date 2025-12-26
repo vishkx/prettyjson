@@ -1,16 +1,40 @@
 "use client";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Differ, Viewer } from "json-diff-kit";
-import { TriangleAlert, GitCompare } from "lucide-react";
-import { useMemo } from "react";
-import "json-diff-kit/dist/viewer.css";
+import { Differ } from "json-diff-kit";
+import {
+  TriangleAlert,
+  GitCompare,
+  Minus,
+  Plus,
+  Copy,
+  Check,
+} from "lucide-react";
+import { useMemo, useState } from "react";
+import { diffWords } from "diff";
+import { cn } from "@/lib/utils";
 
 type DiffOutputPaneProps = {
   leftJson: string;
   rightJson: string;
   error: string | null;
   isDark: boolean;
+};
+
+type DiffLine = {
+  level: number;
+  type: "equal" | "modify" | "add" | "remove";
+  text: string;
+  lineNumber?: number;
+  comma?: boolean;
+};
+
+type ProcessedLine = {
+  line: DiffLine;
+  index: number;
+  isStartOfBlock: boolean;
+  isEndOfBlock: boolean;
+  inlineDiffs?: React.ReactNode;
 };
 
 export function DiffOutputPane({
@@ -35,7 +59,7 @@ export function DiffOutputPane({
         arrayDiffMethod: "lcs",
       });
 
-      return differ.diff(left, right);
+      return differ.diff(left, right) as [DiffLine[], DiffLine[]];
     } catch {
       return null;
     }
@@ -133,26 +157,294 @@ export function DiffOutputPane({
 
   return (
     <div className="h-full flex flex-col gap-2">
-      <div className="flex items-center gap-2">
-        <span className="text-xs font-medium text-muted-foreground">
-          Diff Result
-        </span>
+      <CustomSplitDiffViewer
+        leftLines={diffResult[0]}
+        rightLines={diffResult[1]}
+        isDark={isDark}
+      />
+    </div>
+  );
+}
+
+function CustomSplitDiffViewer({
+  leftLines,
+  rightLines,
+  isDark,
+}: {
+  leftLines: DiffLine[];
+  rightLines: DiffLine[];
+  isDark: boolean;
+}) {
+  const [copiedLeft, setCopiedLeft] = useState(false);
+  const [copiedRight, setCopiedRight] = useState(false);
+
+  // Statistics
+  const removals = leftLines.filter(
+    (l) => l.type === "remove" || l.type === "modify"
+  ).length;
+  const additions = rightLines.filter(
+    (l) => l.type === "add" || l.type === "modify"
+  ).length;
+
+  const leftCount = leftLines.filter((l) => l.lineNumber !== undefined).length;
+  const rightCount = rightLines.filter(
+    (l) => l.lineNumber !== undefined
+  ).length;
+
+  // Process Lines (Grouping & Inline Diff)
+  const processLines = (
+    lines: DiffLine[],
+    otherLines: DiffLine[],
+    side: "left" | "right"
+  ): ProcessedLine[] => {
+    return lines.map((line, i) => {
+      const prevType = lines[i - 1]?.type;
+      const nextType = lines[i + 1]?.type;
+
+      const isColored = line.type !== "equal";
+      const isBlockStart = isColored && prevType !== line.type;
+      const isBlockEnd = isColored && nextType !== line.type;
+
+      let inlineDiffs: React.ReactNode = undefined;
+
+      // Inline diff logic for modified lines
+      if (line.type === "modify") {
+        const otherLine = otherLines[i];
+        if (otherLine && otherLine.type === "modify") {
+          const wordChanges = diffWords(
+            leftLines[i].text || "",
+            rightLines[i].text || ""
+          );
+
+          inlineDiffs = (
+            <span>
+              {wordChanges.map((part, idx) => {
+                if (side === "left") {
+                  if (part.added) return null;
+                  return (
+                    <span
+                      key={idx}
+                      className={cn(
+                        part.removed
+                          ? "bg-red-200 dark:bg-red-900/50 rounded-[2px] py-[1px]"
+                          : ""
+                      )}
+                    >
+                      {part.value}
+                    </span>
+                  );
+                } else {
+                  if (part.removed) return null;
+                  return (
+                    <span
+                      key={idx}
+                      className={cn(
+                        part.added
+                          ? "bg-green-200 dark:bg-green-900/50 rounded-[2px] py-[1px]"
+                          : ""
+                      )}
+                    >
+                      {part.value}
+                    </span>
+                  );
+                }
+              })}
+            </span>
+          );
+        }
+      }
+
+      return {
+        line,
+        index: i,
+        isStartOfBlock: isBlockStart,
+        isEndOfBlock: isBlockEnd,
+        inlineDiffs,
+      };
+    });
+  };
+
+  const processedLeft = processLines(leftLines, rightLines, "left");
+  const processedRight = processLines(rightLines, leftLines, "right");
+
+  const copyToClipboard = (
+    text: "left" | "right",
+    setCopied: (v: boolean) => void
+  ) => {
+    const lines = text === "left" ? leftLines : rightLines;
+    const content = lines
+      .filter((l) => l.lineNumber !== undefined)
+      .map((l) => l.text + (l.comma ? "," : "")) // Wait, check if text includes comma?
+      // Inspection: "text": "\"active\": true", "comma": true.
+      // The text field does NOT usually include the comma if 'comma' is a separate prop?
+      // Wait, let's look at inspect-diff.txt again.
+      // "text": "\"name\": \"John Doe\"", "comma": undefined (if absent).
+      // "text": "\"age\": 30", "comma": true.
+      // So I need to append comma if it exists!
+      // In my code I was doing `{line.comma && ","}` in JSX.
+      // So here I must do the same.
+      .join("\n");
+
+    navigator.clipboard.writeText(content);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <div className="flex flex-col h-full bg-background rounded-lg border overflow-hidden shadow-sm relative group">
+      <div className="flex-1 overflow-hidden relative">
+        <div className="h-full overflow-auto">
+          <div className="min-w-[700px] h-full flex flex-col">
+            {/* Header */}
+            <div className="flex items-center justify-between border-b bg-muted/40 p-2 text-xs flex-shrink-0 sticky top-0 z-10">
+              <div className="flex items-center gap-4 w-1/2 px-2">
+                <div className="flex items-center gap-1.5 text-red-600 dark:text-red-400 font-medium tracking-tight">
+                  <div className="size-4 rounded-full bg-red-100 dark:bg-red-950/50 flex items-center justify-center">
+                    <Minus className="size-3" />
+                  </div>
+                  {removals} removals
+                </div>
+                <div className="flex-1" />
+                <div className="flex items-center gap-2 text-muted-foreground">
+                  <span>{leftCount} lines</span>
+                  <button
+                    onClick={() => copyToClipboard("left", setCopiedLeft)}
+                    className="flex items-center gap-1 hover:text-foreground transition-colors group"
+                  >
+                    {copiedLeft ? (
+                      <Check className="size-3 text-green-500" />
+                    ) : (
+                      <Copy className="size-3 opacity-70 group-hover:opacity-100" />
+                    )}
+                    <span className={copiedLeft ? "text-green-500" : ""}>
+                      {copiedLeft ? "Copied" : "Copy"}
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Divider icon */}
+              <div className="text-muted-foreground/20 px-1">
+                <GitCompare className="size-3" />
+              </div>
+
+              <div className="flex items-center gap-4 w-1/2 px-2 justify-end">
+                <div className="flex items-center gap-2 text-muted-foreground mr-auto">
+                  <button
+                    onClick={() => copyToClipboard("right", setCopiedRight)}
+                    className="flex items-center gap-1 hover:text-foreground transition-colors group"
+                  >
+                    {copiedRight ? (
+                      <Check className="size-3 text-green-500" />
+                    ) : (
+                      <Copy className="size-3 opacity-70 group-hover:opacity-100" />
+                    )}
+                    <span className={copiedRight ? "text-green-500" : ""}>
+                      {copiedRight ? "Copied" : "Copy"}
+                    </span>
+                  </button>
+                  <span>{rightCount} lines</span>
+                </div>
+                <div className="flex items-center gap-1.5 text-green-600 dark:text-green-400 font-medium tracking-tight">
+                  <div className="size-4 rounded-full bg-green-100 dark:bg-green-950/50 flex items-center justify-center">
+                    <Plus className="size-3" />
+                  </div>
+                  {additions} additions
+                </div>
+              </div>
+            </div>
+
+            {/* Diff Content */}
+            <div
+              className={cn(
+                "flex-1 bg-white dark:bg-[#0d1017] text-[13px] font-mono leading-6",
+                isDark ? "dark" : ""
+              )}
+            >
+              <div className="flex min-w-full">
+                {/* Left Pane */}
+                <div className="w-1/2 border-r border-border/40 py-3">
+                  {processedLeft.map((item) => (
+                    <DiffRow key={item.index} item={item} side="left" />
+                  ))}
+                </div>
+
+                {/* Right Pane */}
+                <div className="w-1/2 py-3">
+                  {processedRight.map((item) => (
+                    <DiffRow key={item.index} item={item} side="right" />
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
+    </div>
+  );
+}
+
+function DiffRow({
+  item,
+  side,
+}: {
+  item: ProcessedLine;
+  side: "left" | "right";
+}) {
+  const { line, isStartOfBlock, isEndOfBlock, inlineDiffs } = item;
+
+  // Determine styles
+  let bgClass = "";
+  let numberClass = "text-muted-foreground/40";
+
+  if (line.type === "remove" || (line.type === "modify" && side === "left")) {
+    bgClass = "bg-red-50/80 dark:bg-red-900/20";
+  } else if (
+    line.type === "add" ||
+    (line.type === "modify" && side === "right")
+  ) {
+    bgClass = "bg-green-50/80 dark:bg-green-900/20";
+  }
+
+  const roundedClass = cn(
+    isStartOfBlock && "rounded-tl-sm rounded-tr-sm", // Using sm for more subtle roundness on lines
+    isEndOfBlock && "rounded-bl-sm rounded-br-sm"
+  );
+
+  const isEmptyFiller = line.type === "equal" && line.lineNumber === undefined;
+
+  // Use whitespace-pre to respect indentation
+  const indent = line.level * 2;
+
+  return (
+    <div className="flex group px-3">
+      {/* Line Number */}
       <div
-        className={`flex-1 rounded-md border border-muted overflow-auto ${
-          isDark ? "json-diff-dark" : ""
-        }`}
+        className={cn(
+          "w-6 text-right select-none pr-3 text-[11px] pt-[1px] font-mono",
+          numberClass
+        )}
       >
-        <Viewer
-          diff={diffResult}
-          indent={2}
-          lineNumbers={true}
-          highlightInlineDiff={true}
-          inlineDiffOptions={{
-            mode: "word",
-            wordSeparator: " ",
-          }}
-        />
+        {line.lineNumber}
+      </div>
+
+      {/* Content */}
+      <div
+        className={cn(
+          "flex-1 px-3 py-[1px] relative whitespace-pre break-all font-medium",
+          bgClass,
+          !isEmptyFiller && roundedClass
+          // Add tiny vertical margin between blocks? No, keeps text flow.
+        )}
+      >
+        {!isEmptyFiller && (
+          <div style={{ paddingLeft: `${indent * 0.5}em` }}>
+            <span className={cn(inlineDiffs ? "" : "")}>
+              {inlineDiffs ? inlineDiffs : line.text}
+            </span>
+            {line.comma && <span className="text-muted-foreground">,</span>}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -108,7 +108,7 @@ export function JsonDiffFormatter() {
           </ResizablePanel>
         </ResizablePanelGroup>
 
-        <div className="h-[40vh]">
+        <div className="h-[70vh]">
           <DiffOutputPane
             leftJson={leftInput}
             rightJson={rightInput}
@@ -132,7 +132,7 @@ export function JsonDiffFormatter() {
           onInputChange={setRightInput}
           onPasteExample={pasteRightExample}
         />
-        <div className="min-h-[50vh]">
+        <div className="min-h-[60vh]">
           <DiffOutputPane
             leftJson={leftInput}
             rightJson={rightInput}
