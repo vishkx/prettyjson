@@ -347,11 +347,32 @@ export function OutputPane({
     return () => window.removeEventListener("keydown", handler);
   }, [isFindOpen]);
 
-  // Parse JSON for tree view
+  // Parse JSON for tree view (recursively parse escaped JSON strings)
   const parsedJson = useMemo(() => {
     if (!hasOutput || error) return null;
     try {
-      return JSON.parse(output);
+      let parsed = JSON.parse(output);
+      // If the parsed result is a string that looks like JSON, try to parse it
+      // This handles escaped JSON strings like "{\"name\": \"John\"}"
+      while (typeof parsed === "string") {
+        const trimmed = parsed.trim();
+        // Check if it looks like JSON (starts with { or [)
+        if (
+          (trimmed.startsWith("{") && trimmed.endsWith("}")) ||
+          (trimmed.startsWith("[") && trimmed.endsWith("]"))
+        ) {
+          try {
+            parsed = JSON.parse(parsed);
+          } catch {
+            // Not valid JSON inside, stop trying
+            break;
+          }
+        } else {
+          // Not a JSON-like string, stop
+          break;
+        }
+      }
+      return parsed;
     } catch {
       return null;
     }

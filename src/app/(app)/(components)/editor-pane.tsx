@@ -11,6 +11,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -28,11 +29,14 @@ import {
   Loader2,
   Maximize2,
   MoreHorizontal,
+  Quote,
   Upload,
   X,
 } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useCallback, useMemo, useRef, useState } from "react";
+import { escapeJsonString, unescapeJsonString } from "@/lib/utils";
+import { toast } from "sonner";
 
 type EditorPaneProps = {
   input: string;
@@ -195,7 +199,7 @@ export function EditorPane({
                 <p>More options</p>
               </TooltipContent>
             </Tooltip>
-            <DropdownMenuContent align="end" className="w-[10rem]">
+            <DropdownMenuContent align="end" className="w-[12rem]">
               <DropdownMenuItem onClick={onPasteExample}>
                 <FileText className="mr-2 h-4 w-4" />
                 Paste Example
@@ -220,6 +224,33 @@ export function EditorPane({
               <DropdownMenuItem onClick={clearInput} disabled={isEmpty}>
                 <X className="mr-2 h-4 w-4" />
                 Clear Input
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={() => {
+                  if (!isEmpty) {
+                    const escaped = escapeJsonString(input);
+                    onInputChange(escaped);
+                    toast.success("String escaped");
+                  }
+                }}
+                disabled={isEmpty}
+              >
+                <Quote className="mr-2 h-4 w-4" />
+                Escape String
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  if (!isEmpty) {
+                    const unescaped = unescapeJsonString(input);
+                    onInputChange(unescaped);
+                    toast.success("String unescaped");
+                  }
+                }}
+                disabled={isEmpty}
+              >
+                <Quote className="mr-2 h-4 w-4 rotate-180" />
+                Unescape String
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
