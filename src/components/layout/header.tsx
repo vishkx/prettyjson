@@ -1,6 +1,7 @@
 import { AnimatedThemeToggler } from "@/components/custom/animated-theme-toggler";
 import { GitHubLink } from "@/components/custom/github-link";
 import { ThemeColorToggle } from "@/components/custom/theme-color-toggle";
+import { TourButton } from "@/components/custom/tour-button";
 import { Braces } from "lucide-react";
 import Link from "next/link";
 import { MobileNav } from "./mobile-nav";
@@ -29,10 +30,13 @@ export function Header() {
           <div className="md:hidden">
             <NavLinks />
           </div>
-          <div className="hidden md:flex items-center gap-2">
-            <GitHubLink />
-            <ThemeColorToggle />
-            <AnimatedThemeToggler />
+          <div className="flex items-center gap-1 sm:gap-2">
+            <TourButton />
+            <div className="hidden md:flex items-center gap-1 sm:gap-2">
+              <GitHubLink />
+              <ThemeColorToggle />
+              <AnimatedThemeToggler />
+            </div>
           </div>
         </nav>
       </div>
