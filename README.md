@@ -99,6 +99,7 @@ Try it now at **[prettyjson.sitestash.org](https://prettyjson.sitestash.org)**
 - [x] **Escape/Unescape Strings** — Handle escaped JSON strings
 - [x] **Keyboard Shortcuts Help** — In-app modal showing all shortcuts (`?` key)
 - [ ] **Sync Editor and Output Pane Themes** — Ensure both panes follow the selected global theme
+- [ ] **Responsive Dialogs** — Improve UX by using popovers on desktop and drawers on mobile
 
 ### Medium Priority
 
