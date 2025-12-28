@@ -111,14 +111,14 @@ Try it now at **[prettyjson.sitestash.org](https://prettyjson.sitestash.org)**
 
 - [x] **JSON Diff/Compare** — Side-by-side comparison of two JSON objects
 - [ ] **JSON Path Query** — Filter JSON with JSONPath/JMESPath syntax
-- [ ] **Convert to Other Formats** — Export to YAML, CSV, TypeScript interfaces
+- [x] **Convert to Other Formats** — Export to YAML, CSV, TypeScript interfaces
 - [ ] **JSON Schema Validation** — Validate JSON against a schema
 - [ ] **JWT Decoder** — Decode and display JWT tokens
 - [ ] **Multiple Tabs** — Work with multiple JSON files simultaneously
 
 ### UX Improvements
 
-- [ ] **Onboarding Tour** — Guide new users through features
+- [x] **Onboarding Tour** — Guide new users through features
 - [x] **Mobile Experience** — Improve touch interactions and layout
 
 ---

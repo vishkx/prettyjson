@@ -1,7 +1,14 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-export type DownloadFormat = "json" | "json5" | "minified" | "pretty";
+export type DownloadFormat =
+  | "json"
+  | "json5"
+  | "minified"
+  | "pretty"
+  | "yaml"
+  | "csv"
+  | "typescript";
 
 interface SettingsState {
   // State

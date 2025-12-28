@@ -7,6 +7,7 @@ import {
   ResizablePanelGroup,
 } from "@/components/ui/resizable";
 import { useSettingsStore, type DownloadFormat } from "@/stores";
+import { jsonToCsv, jsonToTypeScript, jsonToYaml } from "@/lib/converters";
 import { getSampleJsonString, sortKeysRecursively } from "@/lib/utils";
 import { useTour } from "@/hooks/use-tour";
 import JSON5 from "json5";
@@ -143,6 +144,27 @@ export function JsonFormatter() {
               content = JSON5.stringify(parsed, null, indent);
               mimeType = "application/json5;charset=utf-8";
               fileExtension = ".json5";
+              break;
+            case "yaml":
+              content = jsonToYaml(parsed, indent);
+              mimeType = "text/yaml;charset=utf-8";
+              fileExtension = ".yaml";
+              break;
+            case "csv": {
+              const csvResult = jsonToCsv(parsed);
+              if (csvResult.error) {
+                toast.error(csvResult.error);
+                return;
+              }
+              content = csvResult.content;
+              mimeType = "text/csv;charset=utf-8";
+              fileExtension = ".csv";
+              break;
+            }
+            case "typescript":
+              content = jsonToTypeScript(parsed, "Root");
+              mimeType = "text/typescript;charset=utf-8";
+              fileExtension = ".ts";
               break;
             default:
               content = JSON.stringify(parsed, null, indent);
