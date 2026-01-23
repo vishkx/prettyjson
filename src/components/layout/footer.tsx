@@ -9,7 +9,7 @@ export function Footer() {
     <footer className="border-t border-border/50 py-3">
       <div className="mx-auto max-w-7xl flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-2 px-3 sm:px-6 lg:px-8 xl:px-12">
         <p className="text-center text-sm text-muted-foreground">
-          © {currentYear} PrettyJSON. Built with{" "}
+          © {currentYear} {siteConfig.name}. Built with{" "}
           <Heart className="inline-block h-3 w-3 fill-red-500 text-red-500" />{" "}
           by{" "}
           <a

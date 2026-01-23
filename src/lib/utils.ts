@@ -1,12 +1,13 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { siteConfig } from "./config";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
 export const SAMPLE_JSON = {
-  tool: "PrettyJSON",
+  tool: siteConfig.name,
   version: 1.0,
   features: [
     { name: "Formatting", enabled: true },

@@ -2,6 +2,7 @@ import { AnimatedThemeToggler } from "@/components/custom/animated-theme-toggler
 import { GitHubLink } from "@/components/custom/github-link";
 import { ThemeColorToggle } from "@/components/custom/theme-color-toggle";
 import { TourButton } from "@/components/custom/tour-button";
+import { siteConfig } from "@/lib/config";
 import { Braces } from "lucide-react";
 import Link from "next/link";
 import { MobileNav } from "./mobile-nav";
@@ -19,7 +20,7 @@ export function Header() {
           >
             <Braces className="size-3 sm:size-4 text-primary" />
             <span className="text-sm font-semibold tracking-wide">
-              PrettyJSON
+              {siteConfig.name}
             </span>
           </Link>
           <div className="hidden md:flex md:ml-4">
