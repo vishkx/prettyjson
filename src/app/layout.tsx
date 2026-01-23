@@ -20,7 +20,7 @@ import {
 
 import "./globals.css";
 import { Providers } from "@/context/providers";
-import { siteConfig } from "@/lib/config";
+import { META_THEME_COLORS, siteConfig } from "@/lib/config";
 import { JsonLd } from "@/components/seo/json-ld";
 
 // =======================
@@ -211,6 +211,21 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <JsonLd />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              try {
+                if (localStorage.theme === 'dark' || ((!('theme' in localStorage) || localStorage.theme === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                  document.querySelector('meta[name="theme-color"]').setAttribute('content', '${META_THEME_COLORS.dark}')
+                }
+                if (localStorage.layout) {
+                  document.documentElement.classList.add('layout-' + localStorage.layout)
+                }
+              } catch (_) {}
+            `,
+          }}
+        />
+        <meta name="theme-color" content={META_THEME_COLORS.light} />
       </head>
       <body
         suppressHydrationWarning

@@ -9,6 +9,8 @@ import {
   useSyncExternalStore,
 } from "react";
 
+const DEFAULT_THEME_COLOR = "Darkmatter";
+
 const ThemeContext = createContext<ThemeColorStateParams>(
   {} as ThemeColorStateParams,
 );
@@ -23,11 +25,11 @@ function useThemeColorStore() {
   }, []);
 
   const getSnapshot = useCallback(
-    () => (localStorage.getItem("themeColor") as ThemeColors) || "Default",
+    () => (localStorage.getItem("themeColor") as ThemeColors) || DEFAULT_THEME_COLOR,
     [],
   );
 
-  const getServerSnapshot = useCallback(() => "Default" as ThemeColors, []);
+  const getServerSnapshot = useCallback(() => DEFAULT_THEME_COLOR as ThemeColors, []);
 
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }
