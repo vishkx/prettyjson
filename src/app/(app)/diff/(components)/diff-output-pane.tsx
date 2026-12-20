@@ -11,7 +11,8 @@ import {
   Check,
 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { diffWords } from "diff";
+import { needsExact,readJson,writeJson } from "@/lib/exact-json";
+import { diffArrays,diffWords } from "diff";
 import { cn } from "@/lib/utils";
 
 type DiffOutputPaneProps = {
@@ -52,6 +53,28 @@ export function DiffOutputPane({
       const left = JSON.parse(leftJson);
       const right = JSON.parse(rightJson);
 
+      // Compare exact numeric tokens when the native parser would round them.
+      if (needsExact(leftJson) || needsExact(rightJson)) {
+        const a=writeJson(readJson(leftJson));
+        const b=writeJson(readJson(rightJson));
+        if (a!==JSON.stringify(left,null,2) || b!==JSON.stringify(right,null,2)) {
+          const rows: [DiffLine[],DiffLine[]]=[[],[]];
+          const numbers=[0,0];
+          for(const part of diffArrays(a.split("\n"),b.split("\n"))){
+            for(const text of part.value){
+              for(const side of [0,1]){
+                const blank=side===0?part.added:part.removed;
+                rows[side].push(blank?{level:0,text:"",type:"equal"}:{
+                  level:(text.length-text.trimStart().length)/2,
+                  text:text.trimStart(),lineNumber:++numbers[side],
+                  type:part.added?"add":part.removed?"remove":"equal"
+                });
+              }
+            }
+          }
+          return rows;
+        }
+      }
       const differ = new Differ({
         detectCircular: true,
         maxDepth: Infinity,
@@ -395,7 +418,7 @@ function DiffRow({
 
   // Determine styles
   let bgClass = "";
-  let numberClass = "text-muted-foreground/40";
+  const numberClass = "text-muted-foreground/40";
 
   if (line.type === "remove" || (line.type === "modify" && side === "left")) {
     bgClass = "bg-red-50/80 dark:bg-red-900/20";

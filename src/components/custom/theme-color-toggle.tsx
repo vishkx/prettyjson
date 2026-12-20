@@ -102,7 +102,7 @@ export function ThemeColorToggle() {
       onValueChange={(value) => setThemeColor(value as ThemeColors)}
       value={themeColor}
     >
-      <SelectTrigger
+      <SelectTrigger aria-label="Color palette"
         className="ring-offset-transparent focus:ring-transparent"
       >
         {selectedColor ? (

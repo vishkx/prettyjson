@@ -1,3 +1,4 @@
+import { LosslessNumber } from "lossless-json";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { siteConfig } from "./config";
@@ -27,7 +28,7 @@ export function getSampleJsonString(space: number = 2): string {
  * Works with nested objects and arrays.
  */
 export function sortKeysRecursively<T>(obj: T): T {
-  if (obj === null || typeof obj !== "object") {
+  if (obj instanceof LosslessNumber || obj === null || typeof obj !== "object") {
     return obj;
   }
 
@@ -39,7 +40,7 @@ export function sortKeysRecursively<T>(obj: T): T {
     a.toLowerCase().localeCompare(b.toLowerCase())
   );
 
-  const sortedObj: Record<string, unknown> = {};
+  const sortedObj: Record<string, unknown> = Object.create(null);
   for (const key of sortedKeys) {
     sortedObj[key] = sortKeysRecursively((obj as Record<string, unknown>)[key]);
   }

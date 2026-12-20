@@ -27,7 +27,7 @@ export function Header() {
             <NavLinks />
           </div>
         </div>
-        <nav className="flex items-center gap-2 sm:gap-4">
+        <nav aria-label="Site tools" className="flex items-center gap-2 sm:gap-4">
           <div className="md:hidden">
             <NavLinks />
           </div>

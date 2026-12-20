@@ -9,7 +9,7 @@ export function NavLinks() {
   const pathname = usePathname();
 
   return (
-    <nav className="flex items-center gap-1 sm:gap-2">
+    <nav aria-label="Pages" className="flex items-center gap-1 sm:gap-2">
       <Link
         href="/"
         className={cn(

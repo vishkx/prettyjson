@@ -57,7 +57,7 @@ const jsonVariants = [
     value: "json5" as const,
     label: "JSON5",
     shortLabel: "JSON5",
-    description: "With comments & trailing commas",
+    description: "JSON5-compatible numeric literals",
     extension: ".json5",
   },
 ];

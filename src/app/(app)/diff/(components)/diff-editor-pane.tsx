@@ -20,8 +20,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import DragDropOverlay from "@/components/custom/drag-drop-overlay";
 import { useDragAndDrop } from "@/hooks/use-drag-and-drop";
-import Editor from "@monaco-editor/react";
-import "@/lib/monaco";
+import { Editor } from "@/components/custom/code-editor";
 import { EditorSkeleton } from "@/components/custom/skeletons";
 import {
   Check,
@@ -74,12 +73,7 @@ export function DiffEditorPane({
       setIsUploadingFile(true);
       try {
         const text = await file.text();
-        try {
-          const parsed = JSON.parse(text);
-          onInputChange(JSON.stringify(parsed, null, 2));
-        } catch {
-          onInputChange(text);
-        }
+        onInputChange(text);
       } finally {
         setIsUploadingFile(false);
         if (resetInputEl) {
@@ -126,7 +120,7 @@ export function DiffEditorPane({
     accessibilitySupport: "off" as const,
   };
 
-  const EmptyState = () => (
+  const EmptyState = (
     <div className="absolute inset-0 grid place-items-center bg-muted/30 border border-dashed border-muted-foreground/30 rounded-md">
       <div className="text-center text-muted-foreground leading-relaxed p-4">
         <FileText className="mx-auto size-8 opacity-60" />
@@ -155,7 +149,7 @@ export function DiffEditorPane({
     </div>
   );
 
-  const LoadingOverlay = () => (
+  const LoadingOverlay = (
     <div className="absolute inset-0 rounded-md flex items-center justify-center bg-background/50 backdrop-blur-sm">
       <div className="flex items-center gap-3 text-sm text-muted-foreground">
         <Loader2 className="h-5 w-5 animate-spin" />
@@ -264,7 +258,7 @@ export function DiffEditorPane({
       <div className="relative flex-1" {...dragHandlers}>
         <div className="h-[30vh] md:h-[35vh] rounded-md overflow-hidden relative border border-muted">
           {isEmpty ? (
-            <EmptyState />
+            EmptyState
           ) : (
             <Editor
               height="100%"
@@ -278,7 +272,7 @@ export function DiffEditorPane({
           )}
         </div>
 
-        {isUploadingFile && <LoadingOverlay />}
+        {isUploadingFile && LoadingOverlay}
         <DragDropOverlay
           isDragOver={isDragOver}
           title="Drop JSON file"
@@ -294,7 +288,7 @@ export function DiffEditorPane({
           <div className="flex-1 min-h-0 relative" {...dragHandlers}>
             <div className="absolute inset-0 rounded-md overflow-hidden border border-muted">
               {isEmpty ? (
-                <EmptyState />
+                EmptyState
               ) : (
                 <Editor
                   height="100%"
@@ -307,7 +301,7 @@ export function DiffEditorPane({
                 />
               )}
             </div>
-            {isUploadingFile && <LoadingOverlay />}
+            {isUploadingFile && LoadingOverlay}
             <DragDropOverlay
               isDragOver={isDragOver}
               title="Drop JSON file"

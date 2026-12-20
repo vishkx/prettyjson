@@ -20,10 +20,11 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
-import { Skeleton } from "@/components/ui/skeleton";
+
 import { JsonTreeSkeleton } from "@/components/custom/skeletons";
 import { JsonViewOptionsContent } from "./json-view-options-content";
 import { useSettingsStore, type DownloadFormat } from "@/stores";
+import { nativeJson } from "@/lib/exact-json";
 import JsonView from "@uiw/react-json-view";
 import { lightTheme } from "@uiw/react-json-view/light";
 import { vscodeTheme } from "@uiw/react-json-view/vscode";
@@ -282,11 +283,12 @@ export function OutputPane({
       ? dialogContainerRef.current
       : inlineContainerRef.current;
     if (!isSearchActive) {
-      // empty query: clear but don't search
       clearHighlights();
-      setMatchCount(0);
-      setMatchIndex(0);
-      return;
+      const frame = requestAnimationFrame(() => {
+        setMatchCount(0);
+        setMatchIndex(0);
+      });
+      return () => cancelAnimationFrame(frame);
     }
     // Delay until after DOM updates so JsonView content is present
     let raf2: number | null = null;
@@ -345,9 +347,9 @@ export function OutputPane({
 
   // Parse JSON for tree view (recursively parse escaped JSON strings)
   const parsedJson = useMemo(() => {
-    if (!hasOutput || error) return null;
+    if (!hasOutput || error || output.length >= 100000) return null;
     try {
-      let parsed = JSON.parse(output);
+      let parsed = nativeJson(output);
       // If the parsed result is a string that looks like JSON, try to parse it
       // This handles escaped JSON strings like "{\"name\": \"John\"}"
       while (typeof parsed === "string") {
@@ -358,7 +360,7 @@ export function OutputPane({
           (trimmed.startsWith("[") && trimmed.endsWith("]"))
         ) {
           try {
-            parsed = JSON.parse(parsed);
+            parsed = nativeJson(parsed);
           } catch {
             // Not valid JSON inside, stop trying
             break;
@@ -373,6 +375,31 @@ export function OutputPane({
       return null;
     }
   }, [output, hasOutput, error]);
+
+  const textPreview = (
+    <pre className="p-3 font-mono text-xs whitespace-pre">
+      {output.length > 100000 ? output.slice(0,100000) + "\n… Preview limited to 100,000 characters. Copy or download for full output." : output}
+    </pre>
+  );
+  const treeView = parsedJson && (
+    <JsonView
+                  value={parsedJson}
+                  style={{
+                    ...(isDark ? vscodeTheme : lightTheme),
+                    backgroundColor: "transparent",
+                    fontSize: `${fontSize}px`,
+                  }}
+                  collapsed={isSearchActive ? false : collapsedLevel}
+                  displayDataTypes={showDataTypes}
+                  displayObjectSize={showObjectSize}
+                  enableClipboard={true}
+                  shortenTextAfterLength={textLength}
+                  indentWidth={15}
+                  highlightUpdates={highlightUpdates}
+                >
+      <JsonView.Null render={(_, info) => info.type === "value" && !showDataTypes ? <span className="text-muted-foreground">null</span> : undefined} />
+    </JsonView>
+  );
 
   return (
     <div className="flex h-full flex-col gap-2">
@@ -390,7 +417,7 @@ export function OutputPane({
                 onOpenChange={setIsOptionsDrawerOpen}
               >
                 <DrawerTrigger asChild>
-                  <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                  <Button aria-label="Display settings" variant="ghost" size="sm" className="h-8 w-8 p-0">
                     <Sliders className="size-4" />
                   </Button>
                 </DrawerTrigger>
@@ -435,7 +462,7 @@ export function OutputPane({
               </Drawer>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button
+                  <Button aria-label="Open full screen"
                     variant="ghost"
                     size="sm"
                     onClick={() => setIsExpanded(true)}
@@ -455,7 +482,7 @@ export function OutputPane({
             <div className="flex items-center gap-1" id="tour-output-actions">
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button
+                  <Button aria-label="Copy output"
                     variant={isCopied ? "default" : "ghost"}
                     size="sm"
                     onClick={handleCopy}
@@ -487,7 +514,7 @@ export function OutputPane({
               </Tooltip>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button
+                  <Button aria-label="Download JSON"
                     variant="ghost"
                     size="sm"
                     onClick={() => setShowDownloadOptions(true)}
@@ -512,7 +539,7 @@ export function OutputPane({
               {onShare && (
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <Button
+                    <Button aria-label="Share JSON"
                       variant="ghost"
                       size="sm"
                       onClick={onShare}
@@ -548,7 +575,7 @@ export function OutputPane({
                     ? "0/0"
                     : `${Math.min(matchIndex + 1, matchCount)}/${matchCount}`}
                 </span>
-                <Button
+                <Button aria-label="Previous match"
                   variant="ghost"
                   size="icon"
                   className="h-7 w-7"
@@ -557,7 +584,7 @@ export function OutputPane({
                 >
                   <ChevronUp className="h-4 w-4" />
                 </Button>
-                <Button
+                <Button aria-label="Next match"
                   variant="ghost"
                   size="icon"
                   className="h-7 w-7"
@@ -566,7 +593,7 @@ export function OutputPane({
                 >
                   <ChevronDown className="h-4 w-4" />
                 </Button>
-                <Button
+                <Button aria-label="Close search"
                   variant="ghost"
                   size="icon"
                   className="h-7 w-7"
@@ -603,22 +630,10 @@ export function OutputPane({
                   <AlertTitle>Invalid JSON</AlertTitle>
                   <AlertDescription>{error}</AlertDescription>
                 </Alert>
+              ) : hasOutput && (parsedJson === null || typeof parsedJson !== "object") ? (
+                textPreview
               ) : hasOutput && parsedJson ? (
-                <JsonView
-                  value={parsedJson}
-                  style={{
-                    ...(isDark ? vscodeTheme : lightTheme),
-                    backgroundColor: "transparent",
-                    fontSize: `${fontSize}px`,
-                  }}
-                  collapsed={isSearchActive ? false : collapsedLevel}
-                  displayDataTypes={showDataTypes}
-                  displayObjectSize={showObjectSize}
-                  enableClipboard={true}
-                  shortenTextAfterLength={textLength}
-                  indentWidth={15}
-                  highlightUpdates={highlightUpdates}
-                />
+                treeView
               ) : hasOutput ? (
                 <Alert variant="destructive">
                   <TriangleAlert />
@@ -676,7 +691,7 @@ export function OutputPane({
                                 matchCount
                               )}/${matchCount}`}
                         </span>
-                        <Button
+                        <Button aria-label="Previous match"
                           variant="ghost"
                           size="icon"
                           className="h-7 w-7"
@@ -685,7 +700,7 @@ export function OutputPane({
                         >
                           <ChevronUp className="h-4 w-4" />
                         </Button>
-                        <Button
+                        <Button aria-label="Next match"
                           variant="ghost"
                           size="icon"
                           className="h-7 w-7"
@@ -694,7 +709,7 @@ export function OutputPane({
                         >
                           <ChevronDown className="h-4 w-4" />
                         </Button>
-                        <Button
+                        <Button aria-label="Close search"
                           variant="ghost"
                           size="icon"
                           className="h-7 w-7"
@@ -716,7 +731,7 @@ export function OutputPane({
                         onOpenChange={setIsOptionsDrawerOpen}
                       >
                         <DrawerTrigger asChild>
-                          <Button
+                          <Button aria-label="Display settings"
                             variant="ghost"
                             size="sm"
                             className="h-8 w-8 p-0"
@@ -771,7 +786,7 @@ export function OutputPane({
                     <div className="flex items-center gap-1">
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <Button
+                          <Button aria-label="Copy output"
                             variant={isCopied ? "default" : "ghost"}
                             size="sm"
                             onClick={handleCopy}
@@ -803,7 +818,7 @@ export function OutputPane({
                       </Tooltip>
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <Button
+                          <Button aria-label="Download JSON"
                             variant="ghost"
                             size="sm"
                             onClick={() => setShowDownloadOptions(true)}
@@ -828,7 +843,7 @@ export function OutputPane({
                       {onShare && (
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <Button
+                            <Button aria-label="Share JSON"
                               variant="ghost"
                               size="sm"
                               onClick={onShare}
@@ -872,22 +887,10 @@ export function OutputPane({
                       <AlertTitle>Invalid JSON</AlertTitle>
                       <AlertDescription>{error}</AlertDescription>
                     </Alert>
-                  ) : hasOutput && parsedJson ? (
-                    <JsonView
-                      value={parsedJson}
-                      style={{
-                        ...(isDark ? vscodeTheme : lightTheme),
-                        backgroundColor: "transparent",
-                        fontSize: `${fontSize}px`,
-                      }}
-                      collapsed={isSearchActive ? false : collapsedLevel}
-                      displayDataTypes={showDataTypes}
-                      displayObjectSize={showObjectSize}
-                      enableClipboard={true}
-                      shortenTextAfterLength={textLength}
-                      indentWidth={15}
-                      highlightUpdates={highlightUpdates}
-                    />
+                  ) : hasOutput && (parsedJson === null || typeof parsedJson !== "object") ? (
+                textPreview
+              ) : hasOutput && parsedJson ? (
+                treeView
                   ) : hasOutput ? (
                     <Alert variant="destructive">
                       <TriangleAlert />

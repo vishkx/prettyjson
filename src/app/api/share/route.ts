@@ -1,19 +1,67 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getDb, shareableJson } from "@/db";
-import { eq, and, lt } from "drizzle-orm";
+import { eq, and, or, isNull, gt, sql } from "drizzle-orm";
+
+const invalid = () =>
+  NextResponse.json(
+    { error: "Invalid JSON, title or expiration" },
+    { status: 400 },
+  );
+
+// Best effort per server instance. Keep the number of tracked clients bounded.
+const clients = new Map<string, number>();
+let reset = 0;
+function allowShare(ip: string) {
+  const now = Date.now();
+  if (now >= reset) {
+    clients.clear();
+    reset = now + 60_000;
+  }
+  if (clients.size >= 10000 && !clients.has(ip)) return false;
+  const count = clients.get(ip) ?? 0;
+  if (count >= 20) return false;
+  clients.set(ip, count + 1);
+  return true;
+}
 
 // POST - Create a shareable link
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
-    const { json_data, expires_at, title } = body;
-
-    if (!json_data) {
+    const ip = request.headers.get("x-vercel-forwarded-for") || "local";
+    if (!allowShare(ip))
       return NextResponse.json(
-        { error: "json_data is required" },
-        { status: 400 }
+        { error: "Try again in a minute" },
+        { status: 429 },
       );
+    const reader = request.body?.getReader();
+    if (!reader) return invalid();
+    const decoder = new TextDecoder();
+    let raw = "";
+    let size = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > 1024 * 1024) {
+        await reader.cancel();
+        return NextResponse.json(
+          { error: "Request exceeds 1 MiB" },
+          { status: 413 },
+        );
+      }
+      raw += decoder.decode(value, { stream: true });
     }
+    const body = JSON.parse(raw + decoder.decode());
+    if (typeof body?.json_data !== "string") return invalid();
+    const { json_data, expires_at, title } = body;
+    JSON.parse(json_data);
+    if (title != null && (typeof title !== "string" || title.length > 200))
+      return invalid();
+    if (
+      expires_at != null &&
+      (typeof expires_at !== "string" || !(Date.parse(expires_at) > Date.now()))
+    )
+      return invalid();
 
     const db = getDb();
 
@@ -30,10 +78,11 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ id: result.id }, { status: 201 });
   } catch (error) {
-    console.error("Error creating shareable link:", error);
+    if (error instanceof SyntaxError) return invalid();
+    console.error("Error creating shareable link");
     return NextResponse.json(
       { error: "Failed to create shareable link" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
@@ -44,41 +93,33 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get("id");
 
-    if (!id) {
-      return NextResponse.json({ error: "ID is required" }, { status: 400 });
+    if (!id || !/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id)) {
+      return NextResponse.json({ error: "Valid ID required" }, { status: 400 });
     }
 
     const db = getDb();
 
     const [data] = await db
-      .select()
-      .from(shareableJson)
-      .where(and(eq(shareableJson.id, id), eq(shareableJson.isPublic, true)))
-      .limit(1);
+      .update(shareableJson)
+      .set({ accessCount: sql`coalesce(${shareableJson.accessCount}, 0) + 1` })
+      .where(
+        and(
+          eq(shareableJson.id, id),
+          eq(shareableJson.isPublic, true),
+          or(
+            isNull(shareableJson.expiresAt),
+            gt(shareableJson.expiresAt, new Date()),
+          ),
+        ),
+      )
+      .returning();
 
     if (!data) {
       return NextResponse.json(
         { error: "Shared JSON not found" },
-        { status: 404 }
+        { status: 404 },
       );
     }
-
-    // Check if expired
-    if (data.expiresAt && new Date(data.expiresAt) < new Date()) {
-      // Delete expired entry
-      await db.delete(shareableJson).where(eq(shareableJson.id, id));
-      return NextResponse.json(
-        { error: "Shared JSON has expired" },
-        { status: 404 }
-      );
-    }
-
-    // Increment access count (fire and forget)
-    db.update(shareableJson)
-      .set({ accessCount: (data.accessCount || 0) + 1 })
-      .where(eq(shareableJson.id, id))
-      .then(() => {})
-      .catch((err) => console.warn("Failed to increment access count:", err));
 
     // Transform to match expected interface
     return NextResponse.json({
@@ -90,44 +131,11 @@ export async function GET(request: NextRequest) {
       access_count: data.accessCount,
       title: data.title,
     });
-  } catch (error) {
-    console.error("Error retrieving shared JSON:", error);
+  } catch {
+    console.error("Error retrieving shared JSON");
     return NextResponse.json(
       { error: "Failed to retrieve shared JSON" },
-      { status: 500 }
-    );
-  }
-}
-
-// DELETE - Delete shared JSON or cleanup expired entries
-export async function DELETE(request: NextRequest) {
-  try {
-    const { searchParams } = new URL(request.url);
-    const id = searchParams.get("id");
-    const cleanup = searchParams.get("cleanup");
-
-    const db = getDb();
-
-    if (cleanup === "true") {
-      // Cleanup expired entries
-      await db
-        .delete(shareableJson)
-        .where(lt(shareableJson.expiresAt, new Date()));
-      return NextResponse.json({ message: "Cleanup completed" });
-    }
-
-    if (!id) {
-      return NextResponse.json({ error: "ID is required" }, { status: 400 });
-    }
-
-    await db.delete(shareableJson).where(eq(shareableJson.id, id));
-
-    return NextResponse.json({ message: "Deleted successfully" });
-  } catch (error) {
-    console.error("Error deleting shared JSON:", error);
-    return NextResponse.json(
-      { error: "Failed to delete shared JSON" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

@@ -43,10 +43,16 @@ Try it now at **[prettyjson.vishkx.com](https://prettyjson.vishkx.com)**
 ## Preview
 
 <p align="center">
-  <img src="./public/image.png" alt="PrettyJSON Preview" />
+  <img src="./docs/formatter.png" alt="PrettyJSON Preview" />
 </p>
 
 ---
+
+<details><summary>Explore a JSON graph</summary>
+
+![Graph explorer](./docs/graph.png)
+
+</details>
 
 ## ✨ Features
 
@@ -55,7 +61,7 @@ Try it now at **[prettyjson.vishkx.com](https://prettyjson.vishkx.com)**
 - **Real-time Formatting** — Automatically formats and validates JSON as you type
 - **Syntax Highlighting** — Beautiful code highlighting powered by Monaco Editor
 - **Pretty Print & Minify** — Toggle between beautified and minified JSON output
-- **JSON5 Support** — Export to JSON5 format with comments and trailing commas
+- **JSON5 Support** — Detect JSON5 input and export JSON5-compatible files
 - **Customizable Indentation** — Configure indent size (2, 4, or custom spaces)
 - **Error Detection** — Instant validation with clear error messages
 
@@ -91,6 +97,34 @@ Try it now at **[prettyjson.vishkx.com](https://prettyjson.vishkx.com)**
 
 ---
 
+## Local checks and editor tools
+
+Use Bun 1.5.0 with `bun install --frozen-lockfile`, then `bun run check`, `bun audit --prod` and `bun run build`.
+
+Use `bun run format` to apply Bun formatting. The check script runs Bun lint, Bun type checking, TypeScript and tests. Start a production build with `bun run start` to try offline mode. After the first online visit finishes installing the service worker, the formatter, privacy and diff pages can reload offline. Only static assets and page shells are cached. Sharing and URL imports need connectivity.
+
+Use Alt+N to open a tab, Alt+W to close it and Alt+1 through Alt+9 to switch tabs (Option on macOS). Drop a JSON or TXT file on the editor to import it. Inputs of 500,000 characters or more use a plain text editor. Output switches to plain text at 100,000 characters and shows up to that many characters. Copy and download still use the full result.
+
+Repair, Flatten, Unflatten and JSONPath open results in a new in-memory tab. Tabs disappear on reload. Flatten uses bracket paths such as `$["users"][0]["id"]`. Use Schema to validate against a self-contained draft-07 schema. Tool jobs time out after five seconds.
+
+History is off by default. Enabling it stores up to five valid inputs (up to 200,000 characters each) in this browser, excluding shared-link pages. Disable it to clear saved entries. Avoid enabling it for sensitive data.
+
+Share creation accepts a maximum 1 MiB request and allows 20 requests per minute per client per server instance. Local clients share a bucket. Configure CRON_SECRET for scheduled cleanup. Public deletion is disabled. Expired records are excluded from reads even before cleanup runs.
+
+### Commands, precision and privacy
+
+Ctrl+K (Command+K on Mac) opens the tool palette. Search returns matching leaf paths and values. Generate schema infers a draft-07 schema from a sample. Graph lets you browse arrays and objects up to one million input characters. XML uses typed elements and escaped field names. TOML requires a compatible object. JavaScript downloads an ES module.
+
+Pretty printing, minification and JSON downloads retain original number tokens, including large identifiers, exponents and trailing zeros. The tree switches to text when a native conversion would alter a number. Converters that require native numbers report an error in that case.
+
+Restore tabs is an opt-in browser session snapshot limited to two million characters in total. Turning it off deletes the snapshot. Shared links skip automatic storage. Decode JWT reads the header and payload locally without checking the signature. Recognized raw JWTs and marked decoder output are excluded from automatic saves. Edited documents and embedded credentials may still be saved. Leave both storage options off for sensitive documents.
+
+Run `bun run test:browser` after a production build with Chrome installed. The suite checks keyboard commands, precision, graph navigation, search, restoration, token privacy and theme accessibility. CI uses Playwright Chromium.
+
+### Input detection and offline use
+
+Invalid input shows the first error location. JSON5, YAML and JWT hints suggest tools without changing your input. Choose Import YAML to create a JSON tab. In supporting browsers, use Install PrettyJSON in the footer when installation is offered. See [Privacy](https://prettyjson.vishkx.com/privacy) for storage and sharing details.
+
 ## 📋 Roadmap / TODO
 
 ### Quick Wins
@@ -104,18 +138,18 @@ Try it now at **[prettyjson.vishkx.com](https://prettyjson.vishkx.com)**
 ### Medium Priority
 
 - [x] **Fetch from URL** — Import JSON directly from an API endpoint
-- [ ] **JSON Repair** — Auto-fix common errors (trailing commas, unquoted keys, single quotes)
-- [ ] **Recent History** — Store and access last 5 JSONs in localStorage
-- [ ] **Flatten/Unflatten** — Convert nested objects to flat key-value pairs
+- [x] **JSON Repair** — Auto-fix common errors (trailing commas, unquoted keys, single quotes)
+- [x] **Recent History** — Store and access last 5 JSONs in localStorage
+- [x] **Flatten/Unflatten** — Convert nested objects to flat key-value pairs
 
 ### Larger Features
 
 - [x] **JSON Diff/Compare** — Side-by-side comparison of two JSON objects
-- [ ] **JSON Path Query** — Filter JSON with JSONPath/JMESPath syntax
-- [x] **Convert to Other Formats** — Export to YAML, CSV, TypeScript interfaces
-- [ ] **JSON Schema Validation** — Validate JSON against a schema
-- [ ] **JWT Decoder** — Decode and display JWT tokens
-- [ ] **Multiple Tabs** — Work with multiple JSON files simultaneously
+- [x] **JSON Path Query** — Filter JSON with JSONPath (script expressions disabled)
+- [x] **Convert to Other Formats** — Export to YAML, CSV, TypeScript types
+- [x] **JSON Schema Validation** — Validate JSON against a schema
+- [x] **JWT Decoder** — Decode and display JWT tokens
+- [x] **Multiple Tabs** — Work with multiple JSON files simultaneously
 
 ### UX Improvements
 
@@ -160,7 +194,7 @@ This maximizes performance by:
 
 ### Prerequisites
 
-- Node.js 20+ (or [Bun](https://bun.sh))
+- Node.js 24 and [Bun](https://bun.sh) 1.5.0
 - A Neon PostgreSQL database (for share functionality)
 
 ### Installation
@@ -175,9 +209,7 @@ cd prettyjson
 2. **Install dependencies**
 
 ```bash
-bun install
-# or
-npm install
+bun install --frozen-lockfile
 ```
 
 3. **Set up environment variables**
@@ -188,13 +220,13 @@ Copy `.env.example` to `.env` and configure:
 cp .env.example .env
 ```
 
-Required environment variables:
+For sharing and scheduled cleanup, configure the following variables. Local formatting works without them.
 
 ```env
 # NeonDB Database Configuration
 DATABASE_URL=postgresql://username:password@host.neon.tech/database?sslmode=require
 
-# Cron Job Security (Optional - for Vercel deployment)
+# Cron secret required for scheduled cleanup
 CRON_SECRET=your-random-secret-here
 ```
 
@@ -202,16 +234,12 @@ CRON_SECRET=your-random-secret-here
 
 ```bash
 bun run db:push
-# or
-npm run db:push
 ```
 
 5. **Run the development server**
 
 ```bash
-bun dev
-# or
-npm run dev
+bun run dev
 ```
 
 Then open [http://localhost:3000](http://localhost:3000) in your browser.
@@ -225,7 +253,7 @@ Then open [http://localhost:3000](http://localhost:3000) in your browser.
 | `dev`         | Start development server        |
 | `build`       | Create production build         |
 | `start`       | Start production server         |
-| `lint`        | Run ESLint                      |
+| `lint`        | Run Bun lint                      |
 | `db:generate` | Generate Drizzle migrations     |
 | `db:migrate`  | Run database migrations         |
 | `db:push`     | Push schema changes to database |

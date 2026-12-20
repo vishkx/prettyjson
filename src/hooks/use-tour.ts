@@ -2,7 +2,7 @@ import { driver } from "driver.js";
 import "driver.js/dist/driver.css";
 import { useCallback, useEffect, useRef } from "react";
 
-const TOUR_KEY = "prettyjson-tour-completed";
+
 
 /**
  * Helper to check if an element is visible (not hidden via CSS).
@@ -120,9 +120,7 @@ export function useTour() {
       prevBtnText: "Previous",
       doneBtnText: "Done",
       steps,
-      onDestroyed: () => {
-        localStorage.setItem(TOUR_KEY, "true");
-      },
+
     });
   }, []);
 
@@ -147,17 +145,5 @@ export function useTour() {
     driverObj.current?.drive();
   }, [createDriver]);
 
-  const startTourIfFirstTime = useCallback(() => {
-    const isCompleted = localStorage.getItem(TOUR_KEY);
-    if (!isCompleted) {
-      // Small delay to ensure DOM is ready
-      setTimeout(() => {
-        // Recreate driver to get fresh mobile detection
-        driverObj.current = createDriver();
-        driverObj.current?.drive();
-      }, 1000);
-    }
-  }, [createDriver]);
-
-  return { startTour, startTourIfFirstTime };
+  return { startTour };
 }

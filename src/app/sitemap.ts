@@ -5,6 +5,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = siteConfig.url;
 
   return [
+    {url: baseUrl+"/diff"}, {url: baseUrl+"/privacy"},
     {
       url: baseUrl,
       lastModified: new Date(),

@@ -13,7 +13,7 @@ export const THEMES = {
       "secondary": "oklch(0.97 0 0)",
       "secondary-foreground": "oklch(0.205 0 0)",
       "muted": "oklch(0.97 0 0)",
-      "muted-foreground": "oklch(0.556 0 0)",
+      "muted-foreground": "oklch(0.5393 0.0000 0.0000)",
       "accent": "oklch(0.97 0 0)",
       "accent-foreground": "oklch(0.205 0 0)",
       "destructive": "oklch(0.577 0.245 27.325)",
@@ -89,12 +89,12 @@ export const THEMES = {
       "card-foreground": "oklch(0.2101 0.0318 264.6645)",
       "popover": "oklch(1.0000 0 0)",
       "popover-foreground": "oklch(0.2101 0.0318 264.6645)",
-      "primary": "oklch(0.6716 0.1368 48.5130)",
+      "primary": "oklch(0.535 0.1368 48.5130)",
       "primary-foreground": "oklch(1.0000 0 0)",
       "secondary": "oklch(0.5360 0.0398 196.0280)",
       "secondary-foreground": "oklch(1.0000 0 0)",
       "muted": "oklch(0.9670 0.0029 264.5419)",
-      "muted-foreground": "oklch(0.5510 0.0234 264.3637)",
+      "muted-foreground": "oklch(0.5345 0.0227 264.3637)",
       "accent": "oklch(0.9491 0 0)",
       "accent-foreground": "oklch(0.2101 0.0318 264.6645)",
       "destructive": "oklch(0.6368 0.2078 25.3313)",
@@ -156,7 +156,7 @@ export const THEMES = {
       "secondary": "oklch(0.5940 0.0443 196.0233)",
       "secondary-foreground": "oklch(0.1797 0.0043 308.1928)",
       "muted": "oklch(0.2520 0 0)",
-      "muted-foreground": "oklch(0.6268 0 0)",
+      "muted-foreground": "oklch(0.6380 0.0000 0.0000)",
       "accent": "oklch(0.3211 0 0)",
       "accent-foreground": "oklch(0.8109 0 0)",
       "destructive": "oklch(0.5940 0.0443 196.0233)",
@@ -215,7 +215,7 @@ export const THEMES = {
       "popover": "oklch(1.0000 0 0)",
       "popover-foreground": "oklch(0 0 0)",
       "primary": "oklch(0.6489 0.2370 26.9728)",
-      "primary-foreground": "oklch(1.0000 0 0)",
+      "primary-foreground": "oklch(0.2200 0.0000 0.0000)",
       "secondary": "oklch(0.9680 0.2110 109.7692)",
       "secondary-foreground": "oklch(0 0 0)",
       "muted": "oklch(0.9551 0 0)",
@@ -344,7 +344,7 @@ export const THEMES = {
       "secondary": "oklch(0.4955 0.0896 126.1858)",
       "secondary-foreground": "oklch(1.0000 0 0)",
       "muted": "oklch(0.7826 0 0)",
-      "muted-foreground": "oklch(0.4091 0 0)",
+      "muted-foreground": "oklch(0.3764 0.0000 0.0000)",
       "accent": "oklch(0.5880 0.0993 245.7394)",
       "accent-foreground": "oklch(1.0000 0 0)",
       "destructive": "oklch(0.7076 0.1975 46.4558)",
@@ -402,7 +402,7 @@ export const THEMES = {
       "popover": "oklch(0.2850 0 0)",
       "popover-foreground": "oklch(0.9067 0 0)",
       "primary": "oklch(0.6083 0.2090 27.0276)",
-      "primary-foreground": "oklch(1.0000 0 0)",
+      "primary-foreground": "oklch(0.1500 0.0000 0.0000)",
       "secondary": "oklch(0.6423 0.1467 133.0145)",
       "secondary-foreground": "oklch(0 0 0)",
       "muted": "oklch(0.2645 0 0)",
@@ -468,13 +468,13 @@ export const THEMES = {
       "popover-foreground": "oklch(0.4265 0.0310 59.2153)",
   
       "primary": "oklch(0.6657 0.1050 118.9078)",
-      "primary-foreground": "oklch(0.9882 0.0069 88.6415)",
+      "primary-foreground": "oklch(0.2866 0.0020 88.6415)",
   
       "secondary": "oklch(0.8532 0.0631 91.1493)",
       "secondary-foreground": "oklch(0.4265 0.0310 59.2153)",
   
       "muted": "oklch(0.8532 0.0631 91.1493)",
-      "muted-foreground": "oklch(0.5761 0.0259 60.9323)",
+      "muted-foreground": "oklch(0.4551 0.0205 60.9323)",
   
       "accent": "oklch(0.8361 0.0713 90.3269)",
       "accent-foreground": "oklch(0.4265 0.0310 59.2153)",
@@ -544,7 +544,7 @@ export const THEMES = {
       "secondary-foreground": "oklch(0.9217 0.0235 82.1191)",
   
       "muted": "oklch(0.3892 0.0197 82.7084)",
-      "muted-foreground": "oklch(0.7096 0.0171 73.6179)",
+      "muted-foreground": "oklch(0.7706 0.0135 73.6179)",
   
       "accent": "oklch(0.6540 0.0723 90.7629)",
       "accent-foreground": "oklch(0.2686 0.0105 61.0213)",
@@ -607,12 +607,12 @@ export const THEMES = {
       "popover-foreground": "oklch(0.4712 0 0)",
   
       "primary": "oklch(0.6209 0.1801 348.1385)",
-      "primary-foreground": "oklch(1 0 0)",
+      "primary-foreground": "oklch(0.1800 0.0000 0.0000)",
       "secondary": "oklch(0.8095 0.0694 198.1863)",
       "secondary-foreground": "oklch(0.3211 0 0)",
   
       "muted": "oklch(0.8800 0.0504 212.0952)",
-      "muted-foreground": "oklch(0.5795 0 0)",
+      "muted-foreground": "oklch(0.4752 0.0000 0.0000)",
   
       "accent": "oklch(0.9195 0.0801 87.6670)",
       "accent-foreground": "oklch(0.3211 0 0)",
@@ -744,13 +744,13 @@ export const THEMES = {
       "popover-foreground": "oklch(0.2671 0.0196 98.9390)",
   
       "primary": "oklch(0.6171 0.1375 39.0427)",
-      "primary-foreground": "oklch(1 0 0)",
+      "primary-foreground": "oklch(0.1900 0.0000 0.0000)",
   
       "secondary": "oklch(0.9245 0.0138 92.9892)",
       "secondary-foreground": "oklch(0.4334 0.0177 98.6048)",
   
       "muted": "oklch(0.9341 0.0153 90.2390)",
-      "muted-foreground": "oklch(0.6059 0.0075 97.4233)",
+      "muted-foreground": "oklch(0.5090 0.0063 97.4233)",
   
       "accent": "oklch(0.9245 0.0138 92.9892)",
       "accent-foreground": "oklch(0.2671 0.0196 98.9390)",
@@ -822,7 +822,7 @@ export const THEMES = {
       "popover-foreground": "oklch(0.9211 0.0040 106.4781)",
   
       "primary": "oklch(0.6724 0.1308 38.7559)",
-      "primary-foreground": "oklch(1 0 0)",
+      "primary-foreground": "oklch(0.2800 0.0000 0.0000)",
   
       "secondary": "oklch(0.9818 0.0054 95.0986)",
       "secondary-foreground": "oklch(0.3085 0.0035 106.6039)",
@@ -902,13 +902,13 @@ export const THEMES = {
       "popover-foreground": "oklch(0.4063 0.0255 40.3627)",
   
       "primary": "oklch(0.6083 0.0623 44.3588)",
-      "primary-foreground": "oklch(1 0 0)",
+      "primary-foreground": "oklch(0.1900 0.0000 0.0000)",
   
       "secondary": "oklch(0.7473 0.0387 80.5476)",
       "secondary-foreground": "oklch(1 0 0)",
   
       "muted": "oklch(0.8502 0.0389 49.0874)",
-      "muted-foreground": "oklch(0.5416 0.0512 37.2132)",
+      "muted-foreground": "oklch(0.4495 0.0425 37.2132)",
   
       "accent": "oklch(0.8502 0.0389 49.0874)",
       "accent-foreground": "oklch(0.4063 0.0255 40.3627)",
@@ -983,7 +983,7 @@ export const THEMES = {
       "secondary-foreground": "oklch(0.9529 0.0146 102.4597)",
   
       "muted": "oklch(0.4063 0.0255 40.3627)",
-      "muted-foreground": "oklch(0.7575 0.0380 50.8610)",
+      "muted-foreground": "oklch(0.7914 0.0327 50.8610)",
   
       "accent": "oklch(0.7473 0.0387 80.5476)",
       "accent-foreground": "oklch(0.2721 0.0141 48.1783)",
@@ -1285,7 +1285,7 @@ export const THEMES = {
       "secondary-foreground": "oklch(0.8078 0 0)",
   
       "muted": "oklch(0.3904 0 0)",
-      "muted-foreground": "oklch(0.7058 0 0)",
+      "muted-foreground": "oklch(0.7735 0.0000 0.0000)",
   
       "accent": "oklch(0.9067 0 0)",
       "accent-foreground": "oklch(0.3211 0 0)",
@@ -1355,13 +1355,13 @@ export const THEMES = {
       "popover-foreground": "oklch(0.3772 0.0619 212.6640)",
   
       "primary": "oklch(0.5624 0.0947 203.2755)",
-      "primary-foreground": "oklch(1 0 0)",
+      "primary-foreground": "oklch(0.1000 0.0000 0.0000)",
   
       "secondary": "oklch(0.9244 0.0181 196.8450)",
       "secondary-foreground": "oklch(0.3772 0.0619 212.6640)",
   
       "muted": "oklch(0.9295 0.0107 196.9723)",
-      "muted-foreground": "oklch(0.5428 0.0594 201.5662)",
+      "muted-foreground": "oklch(0.5048 0.0552 201.5662)",
   
       "accent": "oklch(0.9021 0.0297 201.8915)",
       "accent-foreground": "oklch(0.3772 0.0619 212.6640)",
@@ -1506,7 +1506,7 @@ export const THEMES = {
       "popover-foreground": "oklch(0.3092 0.0518 219.6516)",
   
       "primary": "oklch(0.5924 0.2025 355.8943)",
-      "primary-foreground": "oklch(1 0 0)",
+      "primary-foreground": "oklch(0.0000 0.0000 0.0000)",
   
       "secondary": "oklch(0.6437 0.1019 187.3840)",
       "secondary-foreground": "oklch(1 0 0)",
@@ -1573,7 +1573,7 @@ export const THEMES = {
   
     dark: {
       "background": "oklch(0.2673 0.0486 219.8169)",
-      "foreground": "oklch(0.6979 0.0159 196.7940)",
+      "foreground": "oklch(0.9000 0.0159 196.7940)",
   
       "card": "oklch(0.3092 0.0518 219.6516)",
       "card-foreground": "oklch(0.6979 0.0159 196.7940)",
@@ -1582,13 +1582,13 @@ export const THEMES = {
       "popover-foreground": "oklch(0.6979 0.0159 196.7940)",
   
       "primary": "oklch(0.5924 0.2025 355.8943)",
-      "primary-foreground": "oklch(1 0 0)",
+      "primary-foreground": "oklch(0.0000 0.0000 0.0000)",
   
       "secondary": "oklch(0.6437 0.1019 187.3840)",
       "secondary-foreground": "oklch(1 0 0)",
   
       "muted": "oklch(0.5230 0.0283 219.1365)",
-      "muted-foreground": "oklch(0.6979 0.0159 196.7940)",
+      "muted-foreground": "oklch(0.9517 0.0025 196.7940)",
   
       "accent": "oklch(0.5808 0.1732 39.5003)",
       "accent-foreground": "oklch(1 0 0)",
@@ -1658,13 +1658,13 @@ export const THEMES = {
       "popover-foreground": "oklch(0.2417 0.0298 269.8827)",
   
       "primary": "oklch(0.6333 0.0309 154.9039)",
-      "primary-foreground": "oklch(1 0 0)",
+      "primary-foreground": "oklch(0.2500 0.0000 0.0000)",
   
       "secondary": "oklch(0.8596 0.0291 119.9919)",
       "secondary-foreground": "oklch(0.2417 0.0298 269.8827)",
   
       "muted": "oklch(0.9251 0.0071 88.6450)",
-      "muted-foreground": "oklch(0.5510 0.0234 264.3637)",
+      "muted-foreground": "oklch(0.5069 0.0215 264.3637)",
   
       "accent": "oklch(0.8242 0.0221 136.6092)",
       "accent-foreground": "oklch(0.2417 0.0298 269.8827)",
@@ -1964,13 +1964,13 @@ export const THEMES = {
       "popover-foreground": "oklch(0.3760 0.0225 64.3434)",
   
       primary: "oklch(0.6180 0.0778 65.5444)",
-      "primary-foreground": "oklch(1 0 0)",
+      "primary-foreground": "oklch(0.2100 0.0000 0.0000)",
   
       secondary: "oklch(0.8846 0.0302 85.5655)",
       "secondary-foreground": "oklch(0.4313 0.0300 64.9288)",
   
       muted: "oklch(0.9239 0.0190 83.0636)",
-      "muted-foreground": "oklch(0.5391 0.0387 71.1655)",
+      "muted-foreground": "oklch(0.5068 0.0364 71.1655)",
   
       accent: "oklch(0.8348 0.0426 88.8064)",
       "accent-foreground": "oklch(0.3760 0.0225 64.3434)",
@@ -2116,7 +2116,7 @@ export const THEMES = {
       "popover-foreground": "oklch(0.1884 0.0128 248.5103)",
   
       primary: "oklch(0.6723 0.1606 244.9955)",
-      "primary-foreground": "oklch(1 0 0)",
+      "primary-foreground": "oklch(0.2900 0.0000 0.0000)",
   
       secondary: "oklch(0.1884 0.0128 248.5103)",
       "secondary-foreground": "oklch(1 0 0)",
@@ -2192,13 +2192,13 @@ export const THEMES = {
       "popover-foreground": "oklch(0.9328 0.0025 228.7857)",
   
       primary: "oklch(0.6692 0.1607 245.0110)",
-      "primary-foreground": "oklch(1 0 0)",
+      "primary-foreground": "oklch(0.2900 0.0000 0.0000)",
   
       secondary: "oklch(0.9622 0.0035 219.5331)",
       "secondary-foreground": "oklch(0.1884 0.0128 248.5103)",
   
       muted: "oklch(0.2090 0 0)",
-      "muted-foreground": "oklch(0.5637 0.0078 247.9662)",
+      "muted-foreground": "oklch(0.6117 0.0069 247.9662)",
   
       accent: "oklch(0.1928 0.0331 242.5459)",
       "accent-foreground": "oklch(0.6692 0.1607 245.0110)",

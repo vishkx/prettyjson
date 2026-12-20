@@ -19,42 +19,22 @@ export function GitHubLink() {
   );
 }
 
-export async function StarsCount() {
+async function loadStars() {
   try {
     const data = await fetch(siteConfig.links.github_api || "", {
       next: { revalidate: 60 * 60 }, // 1 hour
     });
     const json = await data.json();
 
-    // Handle API errors (rate limiting, not found, etc.)
-    if (!data.ok || typeof json.stargazers_count !== "number") {
-      return (
-        <span className="text-muted-foreground w-fit text-xs tabular-nums">
-          0
-        </span>
-      );
-    }
-
-    const formattedCount =
-      json.stargazers_count >= 1000
-        ? `${Math.round(json.stargazers_count / 1000)}k`
-        : json.stargazers_count.toLocaleString();
-
-    return (
-      <span className="text-muted-foreground w-fit text-xs tabular-nums">
-        {formattedCount}
-      </span>
-    );
-  } catch (error) {
-    if (error instanceof Error && error.message.includes("Canceled")) {
-      console.warn("StarsCount fetch canceled");
-    } else {
-      console.error("Values to fetch stars:", error);
-    }
-    return (
-      <span className="text-muted-foreground w-fit text-xs tabular-nums">
-        0
-      </span>
-    );
+    return data.ok && typeof json.stargazers_count === "number"
+      ? Intl.NumberFormat("en", { notation: "compact" }).format(json.stargazers_count)
+      : null;
+  } catch {
+    return null;
   }
+}
+
+export async function StarsCount() {
+  const count = await loadStars();
+  return count && <span className="text-muted-foreground w-fit text-xs tabular-nums">{count}</span>;
 }

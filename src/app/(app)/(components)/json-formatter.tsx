@@ -9,73 +9,91 @@ import {
 import { useSettingsStore, type DownloadFormat } from "@/stores";
 import { jsonToCsv, jsonToTypeScript, jsonToYaml } from "@/lib/converters";
 import { getSampleJsonString, sortKeysRecursively } from "@/lib/utils";
-import { useTour } from "@/hooks/use-tour";
-import JSON5 from "json5";
+import { Suspense } from "react";
+import { nativeJson,readJson,writeJson } from "@/lib/exact-json";
 import { useTheme } from "next-themes";
-import { useCallback, useEffect, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { toast } from "sonner";
+import { formatInput } from "@/lib/format-input";
+import { privateInput } from "@/lib/tool-list";
+import { EditorTools } from "./editor-tools";
 import { EditorPane } from "./editor-pane";
 import { OutputPane } from "./output-pane";
 import { SharedJsonLoader } from "./shared-json-loader";
 
+const desktopQuery = "(min-width: 64rem)";
+
+function subscribeLayout(update: () => void) {
+  const media = window.matchMedia(desktopQuery);
+  media.addEventListener("change", update);
+  return () => media.removeEventListener("change", update);
+}
+
 export function JsonFormatter() {
+  const desktop = useSyncExternalStore(
+    subscribeLayout,
+    () => window.matchMedia(desktopQuery).matches,
+    () => true,
+  );
   const { resolvedTheme } = useTheme();
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isFormatting, setIsFormatting] = useState(false);
-  const [isAutoFormatting, setIsAutoFormatting] = useState(false);
   const [activeMode, setActiveMode] = useState<"pretty" | "minify">("pretty");
   const [isShareDialogOpen, setIsShareDialogOpen] = useState(false);
   const { indent, sortKeys, downloadFormat, downloadFilename } =
     useSettingsStore();
-  const { startTourIfFirstTime } = useTour();
+  const request = useMemo(
+    () => ({ input, indent: activeMode === "pretty" ? indent : 0, sortKeys }),
+    [input, activeMode, indent, sortKeys],
+  );
+  const [lastRequest, setLastRequest] = useState(request);
+  const isAutoFormatting = !!input.trim() && request !== lastRequest;
 
   useEffect(() => {
-    startTourIfFirstTime();
-  }, [startTourIfFirstTime]);
-
-  // Auto-format output when input changes based on active mode
-  useEffect(() => {
-    if (input.trim().length === 0 || isFormatting) {
-      setOutput("");
-      setError(null);
-      setIsAutoFormatting(false);
-      return;
-    }
-
-    // Show loading state immediately when input changes
-    setIsAutoFormatting(true);
-
-    const timeoutId = setTimeout(() => {
-      try {
-        let parsed = JSON.parse(input);
-        if (sortKeys) {
-          parsed = sortKeysRecursively(parsed);
-        }
-        if (activeMode === "pretty") {
-          const formatted = JSON.stringify(parsed, null, indent);
-          setOutput(formatted);
-          setError(null);
-        } else if (activeMode === "minify") {
-          const minified = JSON.stringify(parsed);
-          setOutput(minified);
-          setError(null);
-        }
-      } catch (e) {
-        const message = e instanceof Error ? e.message : String(e);
-        setError("Invalid JSON: " + message);
-        setOutput("");
-      } finally {
-        setIsAutoFormatting(false);
+    let worker: Worker | undefined;
+    let cancelled=false;
+    const finish = async (result: { output?: string; error?: string }) => {
+      if(result.error && request.input.length<100000){
+        try{
+          const {diagnose}=await import("@/lib/diagnose-input");
+          result.error=diagnose(request.input);
+        }catch{ /* Keep the original parse error. */ }
       }
-    }, 500); // Debounce for 500ms
-
-    return () => {
-      clearTimeout(timeoutId);
-      setIsAutoFormatting(false);
+      if(cancelled)return;
+      setOutput(result.output ?? "");
+      setError(result.error ?? null);
+      setLastRequest(request);
+      worker?.terminate();
     };
-  }, [input, activeMode, indent, sortKeys, isFormatting]);
+    const timer = setTimeout(
+      () => {
+        if (!request.input.trim()) return finish({});
+        if (request.input.length < 100000) return finish(formatInput(request));
+        try {
+          worker = new Worker(new URL("./format.worker.ts", import.meta.url));
+          worker.onmessage = (event) => finish(event.data);
+          worker.onerror = () => finish(formatInput(request));
+          worker.postMessage(request);
+        } catch {
+          finish(formatInput(request));
+        }
+      },
+      request.input.trim() ? 300 : 0,
+    );
+    return () => {
+      cancelled=true;
+      clearTimeout(timer);
+      worker?.terminate();
+    };
+  }, [request]);
 
   function pasteExample() {
     setInput(getSampleJsonString(2));
@@ -87,11 +105,11 @@ export function JsonFormatter() {
     try {
       setIsFormatting(true);
       setError(null);
-      let parsed = JSON.parse(input);
+      let parsed = readJson(input);
       if (sortKeys) {
         parsed = sortKeysRecursively(parsed);
       }
-      const pretty = JSON.stringify(parsed, null, indent);
+      const pretty = writeJson(parsed,indent);
       setOutput(pretty);
       toast.success("Formatted JSON");
     } catch (e) {
@@ -128,30 +146,30 @@ export function JsonFormatter() {
 
         // Format the content based on the selected format
         try {
-          const parsed = JSON.parse(input);
+          const parsed = readJson(input);
 
           switch (selectedFormat) {
             case "pretty":
-              content = JSON.stringify(parsed, null, indent);
+              content = writeJson(parsed,indent);
               break;
             case "minified":
-              content = JSON.stringify(parsed);
+              content = writeJson(parsed,0);
               break;
             case "json":
-              content = JSON.stringify(parsed, null, indent);
+              content = writeJson(parsed,indent);
               break;
             case "json5":
-              content = JSON5.stringify(parsed, null, indent);
+              content = writeJson(parsed,indent);
               mimeType = "application/json5;charset=utf-8";
               fileExtension = ".json5";
               break;
             case "yaml":
-              content = jsonToYaml(parsed, indent);
+              content = jsonToYaml(nativeJson(input), indent);
               mimeType = "text/yaml;charset=utf-8";
               fileExtension = ".yaml";
               break;
             case "csv": {
-              const csvResult = jsonToCsv(parsed);
+              const csvResult = jsonToCsv(nativeJson(input));
               if (csvResult.error) {
                 toast.error(csvResult.error);
                 return;
@@ -162,16 +180,16 @@ export function JsonFormatter() {
               break;
             }
             case "typescript":
-              content = jsonToTypeScript(parsed, "Root");
+              content = jsonToTypeScript(nativeJson(input), "Root");
               mimeType = "text/typescript;charset=utf-8";
               fileExtension = ".ts";
               break;
             default:
-              content = JSON.stringify(parsed, null, indent);
+              content = writeJson(parsed,indent);
           }
-        } catch {
-          // If parsing fails, use the current output as-is
-          content = output;
+        } catch (error) {
+          toast.error(error instanceof Error ? error.message : "Conversion failed");
+          return;
         }
 
         const blob = new Blob([content], { type: mimeType });
@@ -188,12 +206,16 @@ export function JsonFormatter() {
         toast.error("Download failed");
       }
     },
-    [output, input, downloadFormat, downloadFilename, indent]
+    [output, input, downloadFormat, downloadFilename, indent],
   );
 
   const handleShare = useCallback(() => {
     if (!input.trim()) {
       toast.error("No JSON data to share");
+      return;
+    }
+    if(privateInput(input)){
+      toast.error("Sharing disabled for decoded tokens");
       return;
     }
     setIsShareDialogOpen(true);
@@ -215,8 +237,8 @@ export function JsonFormatter() {
       } else if (isMod && e.key.toLowerCase() === "m") {
         e.preventDefault();
         try {
-          const parsed = JSON.parse(input);
-          setInput(JSON.stringify(parsed));
+          const parsed = readJson(input);
+          setInput(writeJson(parsed,0));
           toast.success("Minified JSON");
         } catch {
           toast.error("Invalid JSON");
@@ -229,9 +251,10 @@ export function JsonFormatter() {
 
   return (
     <>
-      <SharedJsonLoader onLoadJson={handleLoadSharedJson} />
+      <EditorTools input={input} onChange={setInput} />
+      <Suspense fallback={null}><SharedJsonLoader onLoadJson={handleLoadSharedJson} /></Suspense>
 
-      <div className="hidden lg:block">
+      {desktop ? (
         <ResizablePanelGroup direction="horizontal" className="gap-4">
           <ResizablePanel defaultSize={50} minSize={30}>
             <EditorPane
@@ -258,33 +281,33 @@ export function JsonFormatter() {
             />
           </ResizablePanel>
         </ResizablePanelGroup>
-      </div>
-
-      <div className="flex flex-col gap-4 lg:hidden">
-        <div className="">
-          <EditorPane
-            input={input}
-            onInputChange={setInput}
-            onPasteExample={pasteExample}
-            isFormatting={isFormatting}
-            isAutoFormatting={isAutoFormatting}
-            activeMode={activeMode}
-            onModeChange={setActiveMode}
-          />
+      ) : (
+        <div className="flex flex-col gap-4">
+          <div className="">
+            <EditorPane
+              input={input}
+              onInputChange={setInput}
+              onPasteExample={pasteExample}
+              isFormatting={isFormatting}
+              isAutoFormatting={isAutoFormatting}
+              activeMode={activeMode}
+              onModeChange={setActiveMode}
+            />
+          </div>
+          <div className="">
+            <OutputPane
+              output={output}
+              error={error}
+              onCopy={copyOutput}
+              onDownload={downloadOutput}
+              onShare={handleShare}
+              isDark={resolvedTheme === "dark"}
+              isFormatting={isFormatting || isAutoFormatting}
+              isAutoFormatting={isAutoFormatting}
+            />
+          </div>
         </div>
-        <div className="">
-          <OutputPane
-            output={output}
-            error={error}
-            onCopy={copyOutput}
-            onDownload={downloadOutput}
-            onShare={handleShare}
-            isDark={resolvedTheme === "dark"}
-            isFormatting={isFormatting || isAutoFormatting}
-            isAutoFormatting={isAutoFormatting}
-          />
-        </div>
-      </div>
+      )}
 
       <ShareDialog
         isOpen={isShareDialogOpen}

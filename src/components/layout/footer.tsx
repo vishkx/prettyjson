@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { siteConfig } from "@/lib/config";
+import { InstallApp } from "./install-app";
 import { Heart } from "lucide-react";
 import { KeyboardShortcutsTrigger } from "./keyboard-shortcuts-trigger";
 
@@ -21,7 +23,11 @@ export function Footer() {
             {siteConfig.author}
           </a>
         </p>
-        <KeyboardShortcutsTrigger />
+        <div className="flex items-center gap-4 text-xs">
+          <Link href="/privacy" className="underline underline-offset-4">Privacy</Link>
+          <InstallApp />
+          <KeyboardShortcutsTrigger />
+        </div>
       </div>
     </footer>
   );

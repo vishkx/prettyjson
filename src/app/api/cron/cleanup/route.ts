@@ -10,8 +10,8 @@ export async function GET(request: NextRequest) {
     const authHeader = request.headers.get("authorization");
     const cronSecret = process.env.CRON_SECRET;
 
-    // If CRON_SECRET is set, verify it matches
-    if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
+    // Require authorization even when configuration is incomplete
+    if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -33,7 +33,7 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error("[Cron Cleanup] Error:", error);
     return NextResponse.json(
-      { error: "Cleanup failed", details: String(error) },
+      { error: "Cleanup failed" },
       { status: 500 }
     );
   }

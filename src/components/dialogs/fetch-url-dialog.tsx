@@ -53,7 +53,7 @@ export function FetchUrlDialog({
     setError(null);
 
     try {
-      const response = await fetch(url.trim());
+      const response = await fetch(url.trim(), { credentials: "omit", referrerPolicy: "no-referrer" });
 
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}: ${response.statusText}`);
@@ -64,10 +64,8 @@ export function FetchUrlDialog({
 
       // Try to parse as JSON to validate
       try {
-        const parsed = JSON.parse(text);
-        // Format the JSON nicely
-        const formatted = JSON.stringify(parsed, null, 2);
-        onJsonFetched(formatted);
+        JSON.parse(text);
+        onJsonFetched(text);
         handleClose();
       } catch {
         // If it's not valid JSON, check if content-type suggests JSON

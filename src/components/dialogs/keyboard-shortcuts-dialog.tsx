@@ -8,12 +8,21 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Badge } from "@/components/ui/badge";
-import { Keyboard, Command, ArrowUpDown, CornerDownLeft } from "lucide-react";
-import { useEffect, useState, useCallback } from "react";
+
+import { Keyboard, CornerDownLeft } from "lucide-react";
+import { useEffect, useState, useSyncExternalStore, useCallback } from "react";
 
 // Keyboard shortcuts data organized by category
 const shortcuts = [
+  {
+    category: "Formatter tabs",
+    items: [
+      { keys: ["Ctrl", "K"], macKeys: ["Command", "K"], description: "Open command palette" },
+      { keys: ["Alt", "N"], macKeys: ["Option", "N"], description: "Open a new tab" },
+      { keys: ["Alt", "W"], macKeys: ["Option", "W"], description: "Close the active tab" },
+      { keys: ["Alt", "1-9"], macKeys: ["Option", "1-9"], description: "Switch to a tab" },
+    ],
+  },
   {
     category: "Formatting",
     items: [
@@ -102,15 +111,11 @@ export function KeyboardShortcutsDialog({
   open,
   onOpenChange,
 }: KeyboardShortcutsDialogProps) {
-  const [isMac, setIsMac] = useState(false);
-
-  useEffect(() => {
-    // Detect Mac operating system
-    setIsMac(
-      typeof navigator !== "undefined" &&
-        /Mac|iPhone|iPad|iPod/.test(navigator.platform)
-    );
-  }, []);
+  const isMac = useSyncExternalStore(
+    () => () => {},
+    () => /Mac|iPhone|iPad|iPod/.test(navigator.platform),
+    () => false
+  );
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

@@ -55,14 +55,11 @@ export default function ThemeDataProvider({ children }: ThemeProviderProps) {
   }, []);
 
   useEffect(() => {
-    if (isMounted) {
+    if (isMounted && resolvedTheme) {
       setGlobalColorTheme(resolvedTheme as "light" | "dark", storedThemeColor);
     }
   }, [storedThemeColor, resolvedTheme, isMounted]);
 
-  if (!isMounted) {
-    return null;
-  }
 
   return (
     <ThemeContext.Provider

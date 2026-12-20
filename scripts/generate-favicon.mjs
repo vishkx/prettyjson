@@ -1,6 +1,7 @@
-const sharp = require("sharp");
-const fs = require("fs");
-const path = require("path");
+import sharp from "sharp";
+import fs from "node:fs";
+import path from "node:path";
+const __dirname = import.meta.dirname;
 
 async function generateFavicon() {
   const svgPath = path.join(__dirname, "../public/favicon.svg");
@@ -9,9 +10,6 @@ async function generateFavicon() {
 
   // Read the SVG file
   const svgBuffer = fs.readFileSync(svgPath);
-
-  // Generate 32x32 PNG for favicon
-  const pngBuffer = await sharp(svgBuffer).resize(32, 32).png().toBuffer();
 
   // Generate 16x16, 32x32, and 48x48 sizes for proper ICO
   const sizes = [16, 32, 48];

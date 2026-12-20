@@ -31,12 +31,14 @@ import { JsonLd } from "@/components/seo/json-ld";
 const architectsDaughter = Architects_Daughter({
   variable: "--font-architects-daughter",
   weight: "400",
+  preload: false,
   subsets: ["latin"],
 });
 
 // ui sans
 const dmSans = DM_Sans({
   variable: "--font-dm-sans",
+  preload: false,
   subsets: ["latin"],
 });
 
@@ -44,55 +46,65 @@ const dmSans = DM_Sans({
 const spaceMono = Space_Mono({
   variable: "--font-space-mono",
   weight: ["400", "700"],
+  preload: false,
   subsets: ["latin"],
 });
 
 const oxanium = Oxanium({
   variable: "--font-oxanium",
+  preload: false,
   subsets: ["latin"],
 });
 
 const sourceCodePro = Source_Code_Pro({
   variable: "--font-source-code-pro",
+  preload: false,
   subsets: ["latin"],
 });
 
 // serif themes
 const merriweather = Merriweather({
   variable: "--font-merriweather",
+  preload: false,
   subsets: ["latin"],
 });
 
 const sourceSerif = Source_Serif_4({
   variable: "--font-source-serif-4",
+  preload: false,
   subsets: ["latin"],
 });
 
 const libreBaskerville = Libre_Baskerville({
   variable: "--font-libre-baskerville",
   weight: ["400", "700"],
+  preload: false,
   subsets: ["latin"],
 });
 
 const lora = Lora({
   variable: "--font-lora",
+  preload: false,
   subsets: ["latin"],
 });
 
 // sans-serif themes
 const outfit = Outfit({
   variable: "--font-outfit",
+  preload: false,
   subsets: ["latin"],
 });
 
 const openSans = Open_Sans({
   variable: "--font-open-sans",
+  preload: false,
   subsets: ["latin"],
 });
 
 const antic = Antic({
   variable: "--font-antic",
   weight: "400",
+  preload: false,
   subsets: ["latin"],
 });
 
@@ -100,23 +112,27 @@ const antic = Antic({
 const ibmPlexMono = IBM_Plex_Mono({
   variable: "--font-ibm-plex-mono",
   weight: ["400", "700"],
+  preload: false,
   subsets: ["latin"],
 });
 
 // already used in many themes
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
+  preload: false,
   subsets: ["latin"],
 });
 
 // Next.js provides Geist fonts through Google Fonts
 const geist = Geist({
   variable: "--font-geist",
+  preload: false,
   subsets: ["latin"],
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
+  preload: false,
   subsets: ["latin"],
 });
 

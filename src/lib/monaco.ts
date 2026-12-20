@@ -4,6 +4,16 @@ import { loader } from "@monaco-editor/react";
 // This improves initial load time as files are served from Vercel's edge network
 import * as monaco from "monaco-editor";
 
+if (typeof window !== "undefined") {
+  window.MonacoEnvironment = {
+    getWorker(_moduleId, label) {
+      return label === "json"
+        ? new Worker(new URL("./monaco-json.worker.ts", import.meta.url))
+        : new Worker(new URL("./monaco-editor.worker.ts", import.meta.url));
+    },
+  };
+}
+
 // Configure the loader to use the local Monaco instance
 loader.config({ monaco });
 

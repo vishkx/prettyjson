@@ -63,30 +63,3 @@ export async function getSharedJson(id: string): Promise<ShareableJson | null> {
 
   return response.json();
 }
-
-/**
- * Delete a shared JSON entry
- */
-export async function deleteSharedJson(id: string): Promise<void> {
-  const response = await fetch(`/api/share?id=${encodeURIComponent(id)}`, {
-    method: "DELETE",
-  });
-
-  if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.error || "Failed to delete shared JSON");
-  }
-}
-
-/**
- * Clean up expired entries (can be called periodically)
- */
-export async function cleanupExpiredEntries(): Promise<void> {
-  const response = await fetch("/api/share?cleanup=true", {
-    method: "DELETE",
-  });
-
-  if (!response.ok) {
-    console.warn("Failed to cleanup expired entries");
-  }
-}

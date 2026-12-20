@@ -22,8 +22,7 @@ import {
 } from "@/components/ui/tooltip";
 import DragDropOverlay from "@/components/custom/drag-drop-overlay";
 import { useDragAndDrop } from "@/hooks/use-drag-and-drop";
-import Editor from "@monaco-editor/react";
-import "@/lib/monaco"; // Initialize Monaco with self-hosted files
+import { Editor } from "@/components/custom/code-editor";
 import { EditorSkeleton } from "@/components/custom/skeletons";
 import {
   Check,
@@ -87,12 +86,7 @@ export function EditorPane({
       setIsUploadingFile(true);
       try {
         const text = await file.text();
-        try {
-          const parsed = JSON.parse(text);
-          onInputChange(JSON.stringify(parsed, null, 2));
-        } catch {
-          onInputChange(text);
-        }
+        onInputChange(text);
       } finally {
         setIsUploadingFile(false);
         if (resetInputEl) {
@@ -138,7 +132,7 @@ export function EditorPane({
     padding: { top: 8 },
   };
 
-  const EmptyState = () => (
+  const EmptyState = (
     <div className="absolute inset-0 grid place-items-center bg-muted/30 border border-dashed border-muted-foreground/30 rounded-md">
       <div className="text-center text-muted-foreground leading-relaxed">
         <FileText className="mx-auto size-12 opacity-60" />
@@ -167,7 +161,7 @@ export function EditorPane({
     </div>
   );
 
-  const LoadingOverlay = () => (
+  const LoadingOverlay = (
     <div className="absolute inset-0 rounded-md flex items-center justify-center bg-background/50 backdrop-blur-sm">
       <div className="flex items-center gap-3 text-sm text-muted-foreground">
         <Loader2 className="h-5 w-5 animate-spin" />
@@ -197,7 +191,7 @@ export function EditorPane({
         >
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button
+              <Button aria-label="Copy input"
                 variant={isCopied ? "default" : "ghost"}
                 size="sm"
                 onClick={handleCopy}
@@ -221,7 +215,7 @@ export function EditorPane({
           </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button
+              <Button aria-label="Open full screen"
                 variant="ghost"
                 size="sm"
                 onClick={() => setIsExpanded(true)}
@@ -239,7 +233,7 @@ export function EditorPane({
             <Tooltip>
               <TooltipTrigger asChild>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                  <Button aria-label="Editor actions" variant="ghost" size="sm" className="h-8 w-8 p-0">
                     <MoreHorizontal className="h-4 w-4" />
                   </Button>
                 </DropdownMenuTrigger>
@@ -314,7 +308,7 @@ export function EditorPane({
 
           <input
             ref={fileInputRef}
-            type="file"
+            aria-label="Upload JSON" type="file"
             accept="application/json,.json,.txt"
             className="sr-only"
             onChange={async (e) => {
@@ -332,7 +326,9 @@ export function EditorPane({
           className={`h-[60vh] md:h-[70vh] rounded-md overflow-hidden relative border border-muted`}
         >
           {isEmpty ? (
-            <EmptyState />
+            EmptyState
+          ) : input.length >= 500000 ? (
+            <textarea aria-label="Large JSON input" spellCheck={false} wrap="off" className="size-full resize-none p-3 font-mono text-xs" value={input} onChange={e=>onInputChange(e.target.value)} />
           ) : (
             <Editor
               height="100%"
@@ -346,7 +342,7 @@ export function EditorPane({
           )}
         </div>
 
-        {isUploadingFile && <LoadingOverlay />}
+        {isUploadingFile && LoadingOverlay}
         <DragDropOverlay
           isDragOver={isDragOver}
           title="Drop JSON file"
@@ -375,7 +371,7 @@ export function EditorPane({
               <div className="flex items-center gap-2">
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <Button
+                    <Button aria-label="Copy input"
                       variant={isCopied ? "default" : "ghost"}
                       size="sm"
                       onClick={handleCopy}
@@ -399,7 +395,7 @@ export function EditorPane({
                 </Tooltip>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                    <Button aria-label="Editor actions" variant="ghost" size="sm" className="h-8 w-8 p-0">
                       <MoreHorizontal className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
@@ -443,7 +439,9 @@ export function EditorPane({
                 className={`absolute inset-0 rounded-md overflow-hidden border border-muted`}
               >
                 {isEmpty ? (
-                  <EmptyState />
+                  EmptyState
+                ) : input.length >= 500000 ? (
+                  <textarea aria-label="Large JSON input" spellCheck={false} wrap="off" className="size-full resize-none p-3 font-mono text-xs" value={input} onChange={e=>onInputChange(e.target.value)} />
                 ) : (
                   <Editor
                     height="100%"
@@ -457,7 +455,7 @@ export function EditorPane({
                 )}
               </div>
 
-              {isUploadingFile && <LoadingOverlay />}
+              {isUploadingFile && LoadingOverlay}
               <DragDropOverlay
                 isDragOver={isDragOver}
                 title="Drop JSON file"

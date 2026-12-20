@@ -70,7 +70,7 @@ export function jsonToCsv(json: unknown): { content: string; error?: string } {
   });
 
   const csvContent = [headers.map(escapeCSVValue).join(","), ...rows].join(
-    "\n"
+    "\n",
   );
   return { content: csvContent };
 }
@@ -88,107 +88,27 @@ function escapeCSVValue(value: string): string {
 }
 
 /**
- * Generate TypeScript interfaces from JSON
+ * Generate a TypeScript type from JSON
  */
 export function jsonToTypeScript(
   json: unknown,
-  rootName: string = "Root"
+  rootName: string = "Root",
 ): string {
-  const interfaces: Map<string, string> = new Map();
-  const processedTypes: Set<string> = new Set();
-
-  function inferType(value: unknown, name: string): string {
-    if (value === null) {
-      return "null";
+  function infer(value: unknown): string {
+    if (value === null) return "null";
+    if (Array.isArray(value)) {
+      const types = new Set(value.map(infer));
+      return "Array<" + (Array.from(types).join(" | ") || "unknown") + ">";
     }
-
-    switch (typeof value) {
-      case "string":
-        return "string";
-      case "number":
-        return "number";
-      case "boolean":
-        return "boolean";
-      case "object":
-        if (Array.isArray(value)) {
-          if (value.length === 0) {
-            return "unknown[]";
-          }
-          // Check if all items have the same type
-          const itemTypes = new Set(value.map((item) => inferType(item, name)));
-          if (itemTypes.size === 1) {
-            const itemType = inferType(value[0], name);
-            return `${itemType}[]`;
-          }
-          // Mixed array - use union type
-          const types = Array.from(itemTypes).join(" | ");
-          return `(${types})[]`;
-        }
-        // Object - create interface
-        return generateInterface(value as Record<string, unknown>, name);
-      default:
-        return "unknown";
-    }
-  }
-
-  function generateInterface(
-    obj: Record<string, unknown>,
-    name: string
-  ): string {
-    const interfaceName = toPascalCase(name);
-
-    // Prevent infinite recursion for already processed types
-    if (processedTypes.has(interfaceName)) {
-      return interfaceName;
-    }
-    processedTypes.add(interfaceName);
-
-    const properties: string[] = [];
-
-    for (const [key, value] of Object.entries(obj)) {
-      const propertyName = isValidIdentifier(key) ? key : `"${key}"`;
-      const propertyType = inferType(value, key);
-      properties.push(`  ${propertyName}: ${propertyType};`);
-    }
-
-    const interfaceDefinition = `interface ${interfaceName} {\n${properties.join(
-      "\n"
-    )}\n}`;
-    interfaces.set(interfaceName, interfaceDefinition);
-
-    return interfaceName;
-  }
-
-  // Start inference from root
-  const rootType = inferType(json, rootName);
-
-  // If root is not an object, create a type alias
-  if (!interfaces.has(toPascalCase(rootName))) {
-    const result = `type ${toPascalCase(rootName)} = ${rootType};`;
-    return (
-      Array.from(interfaces.values()).join("\n\n") +
-      (interfaces.size > 0 ? "\n\n" : "") +
-      result
+    if (typeof value !== "object") return typeof value;
+    const fields = Object.entries(value).map(
+      ([key, item]) => JSON.stringify(key) + ": " + infer(item) + ";",
     );
+    return fields.length
+      ? "{ " + fields.join(" ") + " }"
+      : "Record<string, never>";
   }
 
-  // Return all interfaces
-  return Array.from(interfaces.values()).join("\n\n");
-}
-
-/**
- * Convert string to PascalCase
- */
-function toPascalCase(str: string): string {
-  return str
-    .replace(/[^a-zA-Z0-9]+(.)/g, (_, char) => char.toUpperCase())
-    .replace(/^./, (char) => char.toUpperCase())
-    .replace(/[^a-zA-Z0-9]/g, "");
-}
-
-/**
- * Check if a string is a valid JavaScript identifier
- */
-function isValidIdentifier(str: string): boolean {
-  return /^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(str);
+  const name = /^[a-zA-Z_$][\w$]*$/.test(rootName) ? rootName : "Root";
+  return "type " + name + " = " + infer(json) + ";";
 }

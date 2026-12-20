@@ -9,18 +9,12 @@ import {
 } from "@/components/ui/card";
 import { AlertCircle } from "lucide-react";
 
-interface ErrorFallbackProps {
-  error: {
-    message: string;
-    stack: string;
-  };
-  resetErrorBoundary: (args: any) => void;
-}
+import type { FallbackProps } from "react-error-boundary";
 
 export default function ErrorFallback({
   error,
   resetErrorBoundary,
-}: ErrorFallbackProps) {
+}: FallbackProps) {
   const handleHome = () => {
     window.location.reload();
   };
@@ -37,7 +31,7 @@ export default function ErrorFallback({
 
         <CardContent className="text-center">
           <p className="text-muted-foreground">
-            {error?.message || "Unknown error occurred"}
+            {error instanceof Error ? error.message : "Unknown error occurred"}
           </p>
         </CardContent>
 
@@ -45,7 +39,7 @@ export default function ErrorFallback({
           <Button variant="outline" onClick={handleHome}>
             Return to Home
           </Button>
-          <Button variant="outline" onClick={resetErrorBoundary}>
+          <Button variant="outline" onClick={() => resetErrorBoundary()}>
             Try Again
           </Button>
         </CardFooter>

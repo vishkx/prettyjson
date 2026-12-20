@@ -5,9 +5,8 @@ import {
   ResizablePanel,
   ResizablePanelGroup,
 } from "@/components/ui/resizable";
-import { getSampleJsonString } from "@/lib/utils";
 import { useTheme } from "next-themes";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { DiffEditorPane } from "./diff-editor-pane";
 import { DiffOutputPane } from "./diff-output-pane";
 
@@ -42,15 +41,7 @@ export function JsonDiffFormatter() {
   const { resolvedTheme } = useTheme();
   const [leftInput, setLeftInput] = useState("");
   const [rightInput, setRightInput] = useState("");
-  const [error, setError] = useState<string | null>(null);
-
-  // Validate JSON inputs
-  useEffect(() => {
-    if (!leftInput.trim() && !rightInput.trim()) {
-      setError(null);
-      return;
-    }
-
+  const error = useMemo(() => {
     const errors: string[] = [];
 
     if (leftInput.trim()) {
@@ -73,7 +64,7 @@ export function JsonDiffFormatter() {
       }
     }
 
-    setError(errors.length > 0 ? errors.join("\n") : null);
+    return errors.join("\n") || null;
   }, [leftInput, rightInput]);
 
   const pasteLeftExample = useCallback(() => {
