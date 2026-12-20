@@ -3,7 +3,6 @@
 import ErrorFallback from "@/components/custom/error-boundary";
 import { Toaster } from "@/components/ui/sonner";
 
-import { Analytics } from "@vercel/analytics/react";
 import { ThemeProvider as NextThemeProvider } from "next-themes";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { useEffect } from "react";
@@ -30,9 +29,6 @@ export const Providers = ({ children }: { children: React.ReactNode }) => {
         >
           <ThemeDataProvider>
             {children}
-            {process.env.NEXT_PUBLIC_VERCEL_ENV === "production" && (
-              <Analytics />
-            )}
             <Toaster richColors />
           </ThemeDataProvider>
         </NextThemeProvider>

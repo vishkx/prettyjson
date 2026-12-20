@@ -18,7 +18,7 @@ const sections = [
   ],
   [
     "Offline access and hosting",
-    "PrettyJSON caches page templates and static files for offline use. The offline cache excludes API responses. Clear site data in your browser to remove local caches and settings. Vercel hosts the app and can process request information such as IP addresses and URLs. Production may use Vercel Web Analytics to measure visits. Treat shared URLs as public.",
+    "PrettyJSON caches page templates and static files for offline use. The offline cache excludes API responses. Clear site data in your browser to remove local caches and settings. Vercel hosts the app and can process request information such as IP addresses and URLs. The production site uses Vercel Web Analytics and Cloudflare Web Analytics to measure visits and page performance. We skip both scripts when you open a shared document. Editor contents are not sent to analytics. Treat shared URLs as public.",
   ],
 ];
 export default function Privacy() {

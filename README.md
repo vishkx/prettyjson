@@ -125,6 +125,10 @@ Run `bun run test:browser` after a production build with Chrome installed. The s
 
 Invalid input shows the first error location. JSON5, YAML and JWT hints suggest tools without changing your input. Choose Import YAML to create a JSON tab. In supporting browsers, use Install PrettyJSON in the footer when installation is offered. See [Privacy](https://prettyjson.vishkx.com/privacy) for storage and sharing details.
 
+### Analytics
+
+The production root layout uses Vercel Analytics and one Cloudflare Web Analytics beacon with SPA tracking. Set CLOUDFLARE_WEB_ANALYTICS_TOKEN only in Vercel production using the public site token for prettyjson.vishkx.com. Leave automatic injection off to avoid duplicate views. Shared links, previews and local development skip both scripts.
+
 ## 📋 Roadmap / TODO
 
 ### Quick Wins

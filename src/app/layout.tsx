@@ -19,6 +19,7 @@ import {
 } from "next/font/google";
 
 import "./globals.css";
+import { SiteAnalytics } from "@/components/site-analytics";
 import { Providers } from "@/context/providers";
 import { DEFAULT_THEME_COLOR, THEMES } from "@/lib/theme-colors";
 import { META_THEME_COLORS, siteConfig } from "@/lib/config";
@@ -154,7 +155,7 @@ export const metadata: Metadata = {
   // Application info
   applicationName: siteConfig.name,
   generator: "Next.js",
-  referrer: "origin-when-cross-origin",
+  referrer: "strict-origin",
 
   // Canonical URL
   metadataBase: new URL(siteConfig.url),
@@ -274,6 +275,9 @@ export default function RootLayout({
         ].join(" ")}
       >
         <Providers>{children}</Providers>
+        {process.env.VERCEL_ENV === "production" && (
+          <SiteAnalytics token={process.env.CLOUDFLARE_WEB_ANALYTICS_TOKEN} />
+        )}
       </body>
     </html>
   );
