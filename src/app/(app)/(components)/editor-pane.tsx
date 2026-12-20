@@ -1,5 +1,6 @@
 "use client";
 
+import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -328,7 +329,7 @@ export function EditorPane({
           {isEmpty ? (
             EmptyState
           ) : input.length >= 500000 ? (
-            <textarea aria-label="Large JSON input" spellCheck={false} wrap="off" className="size-full resize-none p-3 font-mono text-xs" value={input} onChange={e=>onInputChange(e.target.value)} />
+            <Textarea aria-label="Large JSON input" spellCheck={false} wrap="off" className="size-full field-sizing-fixed resize-none p-3 font-mono text-xs" value={input} onChange={e=>onInputChange(e.target.value)} />
           ) : (
             <Editor
               height="100%"
@@ -441,7 +442,7 @@ export function EditorPane({
                 {isEmpty ? (
                   EmptyState
                 ) : input.length >= 500000 ? (
-                  <textarea aria-label="Large JSON input" spellCheck={false} wrap="off" className="size-full resize-none p-3 font-mono text-xs" value={input} onChange={e=>onInputChange(e.target.value)} />
+                  <Textarea aria-label="Large JSON input" spellCheck={false} wrap="off" className="size-full field-sizing-fixed resize-none p-3 font-mono text-xs" value={input} onChange={e=>onInputChange(e.target.value)} />
                 ) : (
                   <Editor
                     height="100%"

@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Differ } from "json-diff-kit";
 import {
@@ -330,7 +331,7 @@ function CustomSplitDiffViewer({
                 <div className="flex-1" />
                 <div className="flex items-center gap-2 text-muted-foreground">
                   <span>{leftCount} lines</span>
-                  <button
+                  <Button variant="ghost" size="sm"
                     onClick={() => copyToClipboard("left", setCopiedLeft)}
                     className="flex items-center gap-1 hover:text-foreground transition-colors group"
                   >
@@ -342,7 +343,7 @@ function CustomSplitDiffViewer({
                     <span className={copiedLeft ? "text-green-500" : ""}>
                       {copiedLeft ? "Copied" : "Copy"}
                     </span>
-                  </button>
+                  </Button>
                 </div>
               </div>
 
@@ -353,7 +354,7 @@ function CustomSplitDiffViewer({
 
               <div className="flex items-center gap-4 w-1/2 px-2 justify-end">
                 <div className="flex items-center gap-2 text-muted-foreground mr-auto">
-                  <button
+                  <Button variant="ghost" size="sm"
                     onClick={() => copyToClipboard("right", setCopiedRight)}
                     className="flex items-center gap-1 hover:text-foreground transition-colors group"
                   >
@@ -365,7 +366,7 @@ function CustomSplitDiffViewer({
                     <span className={copiedRight ? "text-green-500" : ""}>
                       {copiedRight ? "Copied" : "Copy"}
                     </span>
-                  </button>
+                  </Button>
                   <span>{rightCount} lines</span>
                 </div>
                 <div className="flex items-center gap-1.5 text-green-600 dark:text-green-400 font-medium tracking-tight">

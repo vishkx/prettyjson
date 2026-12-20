@@ -2,6 +2,34 @@
 
 import { useState, useEffect, useRef } from "react";
 import { Braces, Plus, X, Play, History } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Kbd } from "@/components/ui/kbd";
+import {
+  Popover,
+  PopoverTrigger,
+  PopoverContent,
+} from "@/components/ui/popover";
+import {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectContent,
+  SelectItem,
+} from "@/components/ui/select";
+import {
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogCancel,
+  AlertDialogAction,
+} from "@/components/ui/alert-dialog";
 import { toast } from "sonner";
 import { operations, privateInput, type Operation } from "@/lib/tool-list";
 import {
@@ -23,9 +51,6 @@ const sessionKey = "prettyjson.session.v1";
 const downloads = { XML: "xml", TOML: "toml", JavaScript: "mjs" };
 
 const storageKey = "prettyjson.history.v1";
-const button =
-  "inline-flex h-9 items-center justify-center gap-1.5 rounded-md border bg-background px-3 font-medium transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50";
-
 export function EditorTools({
   input,
   onChange,
@@ -33,6 +58,7 @@ export function EditorTools({
   input: string;
   onChange: (text: string) => void;
 }) {
+  const [confirmClose, setConfirmClose] = useState(false);
   const [tabs, setTabs] = useState([""]);
   const [palette, setPalette] = useState(false);
   const [graph, setGraph] = useState(false);
@@ -162,8 +188,11 @@ export function EditorTools({
 
   function closeTab() {
     if (tabs.length < 2 || busy) return;
-    if (input && !window.confirm("Close this tab and discard its contents?"))
-      return;
+    if (input) return setConfirmClose(true);
+    discardTab();
+  }
+
+  function discardTab() {
     const next = tabs.filter((_, i) => i !== active);
     const index = Math.min(active, next.length - 1);
     setActive(index);
@@ -173,13 +202,15 @@ export function EditorTools({
 
   useEffect(() => {
     function shortcut(e: KeyboardEvent) {
+      if (confirmClose) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && !busy) {
         e.preventDefault();
         setPalette(true);
         return;
       }
       if (!e.altKey || e.ctrlKey || e.metaKey || busy || e.repeat) return;
-      if (document.querySelector('[role="dialog"]')) return;
+      if (document.querySelector('[role="dialog"],[role="alertdialog"]'))
+        return;
       const key = e.code.replace(/^(Key|Digit)/, "").toLowerCase();
       if (key === "n") select(tabs.length);
       else if (key === "w") closeTab();
@@ -260,49 +291,67 @@ export function EditorTools({
         className="flex min-w-0 max-w-full items-center gap-1 overflow-x-auto sm:max-w-[40%]"
       >
         {tabs.map((_, i) => (
-          <button
+          <Button
             key={i}
             disabled={busy}
             aria-pressed={active === i}
             title={i < 9 ? "Alt+" + (i + 1) : undefined}
-            className={
-              button +
-              " shrink-0 border-transparent bg-transparent aria-pressed:border-border aria-pressed:bg-background aria-pressed:shadow-sm"
-            }
+            variant={active === i ? "outline" : "ghost"}
+            size="sm"
+            className="shrink-0"
             onClick={() => select(i)}
           >
             <Braces size={14} /> JSON {i + 1}
-          </button>
+          </Button>
         ))}
       </div>
-      <button
+      <Button
         title="New tab (Alt+N)"
         aria-label="New tab"
-        className={button}
+        variant="outline"
+        size="icon"
         disabled={busy}
         onClick={() => select(tabs.length)}
       >
         <Plus size={15} />
-      </button>
+      </Button>
       {tabs.length > 1 && (
-        <button
-          className={button}
+        <Button
+          variant="outline"
+          size="icon"
           disabled={busy}
           title="Close tab (Alt+W)"
           onClick={closeTab}
         >
           <X size={15} />
           <span className="sr-only">Close tab</span>
-        </button>
+        </Button>
       )}
-      <button
-        className={button}
+      <Button
+        variant="outline"
+        size="sm"
         disabled={busy}
         onClick={() => setPalette(true)}
         title="Open command palette"
       >
-        Commands <kbd className="text-muted-foreground">Ctrl K</kbd>
-      </button>
+        Commands <Kbd className="text-muted-foreground">Ctrl K</Kbd>
+      </Button>
+      <AlertDialog open={confirmClose} onOpenChange={setConfirmClose}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Close JSON {active + 1}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Closing this tab discards its contents. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" onClick={discardTab}>
+              Discard tab
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <Dialog open={palette} onOpenChange={setPalette}>
         <DialogContent className="p-2">
           <DialogTitle className="sr-only">Commands</DialogTitle>
@@ -343,21 +392,26 @@ export function EditorTools({
         </DialogContent>
       </Dialog>
       {graph && <JsonGraph input={input} close={() => setGraph(false)} />}
-      <select
+      <Select
         disabled={busy}
-        aria-label="JSON tool"
-        className={button + " bg-background sm:ml-auto"}
         value={tool}
-        onChange={(e) => setTool(e.target.value as Operation)}
+        onValueChange={(name) => setTool(name as Operation)}
       >
-        {operations.map((name) => (
-          <option key={name}>{name}</option>
-        ))}
-      </select>
+        <SelectTrigger aria-label="JSON tool" className="min-w-36 sm:ml-auto">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent position="popper">
+          {operations.map((name) => (
+            <SelectItem key={name} value={name}>
+              {name}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
       {tool === "Search" && (
-        <input
+        <Input
           type="search"
-          className={button + " min-w-0 flex-1"}
+          className="min-w-36 flex-1"
           aria-label="Search keys, values and paths"
           placeholder="Key, value or path"
           value={query}
@@ -365,15 +419,15 @@ export function EditorTools({
         />
       )}
       {tool === "JSONPath" && (
-        <input
-          className={button + " min-w-0 flex-1 font-mono"}
+        <Input
+          className="min-w-36 flex-1 font-mono"
           aria-label="JSONPath expression"
           value={path}
           onChange={(e) => setPath(e.target.value)}
         />
       )}
-      <button
-        className="flex h-9 items-center gap-2 rounded-md bg-primary px-3 font-medium text-primary-foreground disabled:opacity-50"
+      <Button
+        size="default"
         disabled={busy || !input.trim()}
         onClick={() => run()}
       >
@@ -387,78 +441,89 @@ export function EditorTools({
               : tool in downloads
                 ? "Download"
                 : "Run in new tab"}
-      </button>
-      <details className="group">
-        <summary className={button + " cursor-pointer list-none"}>
-          <History size={14} /> Storage{restore || enabled ? " · On" : ""}
-        </summary>
-        <div className="mt-2 grid gap-3 rounded-md border bg-background p-3">
-          <label
-            className="flex items-center gap-1"
+      </Button>
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button variant="outline">
+            <History />
+            Storage{restore || enabled ? " · On" : ""}
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent
+          align="end"
+          aria-label="Storage options"
+          className="gap-4 p-4"
+        >
+          <Label
+            className="flex items-center gap-2"
             title="Stores tabs in this browser session until closed. Avoid sensitive data."
           >
-            <input
-              type="checkbox"
+            <Checkbox
               checked={restore}
-              onChange={(e) => {
+              onCheckedChange={(checked) => {
                 try {
-                  if (!e.target.checked) sessionStorage.removeItem(sessionKey);
+                  if (checked !== true) sessionStorage.removeItem(sessionKey);
                   else if (new URLSearchParams(location.search).has("id"))
                     return toast.error(
                       "Restoration is disabled on shared links",
                     );
-                  setRestore(e.target.checked);
+                  setRestore(checked === true);
                 } catch {
                   toast.error("Session storage unavailable");
                 }
               }}
             />
             Restore tabs
-          </label>
-          <label className="flex items-center gap-1">
-            <input
-              type="checkbox"
+          </Label>
+          <Label className="flex items-center gap-2">
+            <Checkbox
               checked={enabled}
-              onChange={(e) => {
+              onCheckedChange={(checked) => {
                 try {
-                  if (e.target.checked) localStorage.setItem(storageKey, "[]");
+                  if (checked === true) localStorage.setItem(storageKey, "[]");
                   else localStorage.removeItem(storageKey);
                   setHistory([]);
-                  setEnabled(e.target.checked);
+                  setEnabled(checked === true);
                 } catch {
                   toast.error("Browser storage unavailable");
                 }
               }}
             />
-            <History size={14} /> Save last 5 locally
-          </label>
+            Save last 5 locally
+          </Label>
           {enabled && (
-            <select
-              className={button + " max-w-44 bg-background"}
-              aria-label="Recent JSON"
+            <Select
               value=""
-              disabled={busy}
-              onChange={(e) =>
-                select(tabs.length, history[Number(e.target.value)])
-              }
+              disabled={busy || !history.length}
+              onValueChange={(value) => {
+                if (value) select(tabs.length, history[Number(value)]);
+              }}
             >
-              <option value="" disabled>
-                Recent JSON
-              </option>
-              {history.map((text, i) => (
-                <option key={i} value={i}>
-                  {i + 1}. {text.slice(0, 50)}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger aria-label="Recent JSON" className="w-full">
+                <SelectValue
+                  placeholder={
+                    history.length ? "Recent JSON" : "No recent documents"
+                  }
+                />
+              </SelectTrigger>
+              <SelectContent position="popper" className="max-w-72">
+                {history.map((text, i) => (
+                  <SelectItem key={i} value={String(i)}>
+                    <span className="block max-w-52 truncate">
+                      {i + 1}. {text.slice(0, 50)}
+                    </span>
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           )}
           <span className="text-muted-foreground">
             Avoid saving sensitive documents.
           </span>
-        </div>
-      </details>
+        </PopoverContent>
+      </Popover>
       {tool === "Schema" && (
-        <textarea
+        <Textarea
           aria-label="JSON Schema"
           className="basis-full rounded-md border p-2 font-mono"
           value={schema}

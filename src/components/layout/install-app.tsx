@@ -1,4 +1,5 @@
 "use client";
+import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 type InstallEvent = Event & { prompt(): Promise<unknown> };
 export function InstallApp() {
@@ -20,15 +21,15 @@ export function InstallApp() {
   }, []);
   return (
     request && (
-      <button
-        className="font-medium underline underline-offset-4"
+      <Button variant="link" size="sm"
+        className="h-auto p-0 text-inherit font-medium underline underline-offset-4"
         onClick={() => {
           void request.prompt();
           setRequest(undefined);
         }}
       >
         Install PrettyJSON
-      </button>
+      </Button>
     )
   );
 }

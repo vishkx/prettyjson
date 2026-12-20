@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { LosslessNumber } from "lossless-json";
 import { readJson } from "@/lib/exact-json";
@@ -45,13 +46,13 @@ export function JsonGraph({
         </DialogDescription>
         <div className="flex gap-2 overflow-x-auto font-mono text-sm">
           {trail.map(({ name }, i) => (
-            <button
+            <Button variant="ghost" size="sm"
               key={i}
-              className="shrink-0 rounded bg-muted px-2 py-1"
+              className="h-auto p-1 shrink-0 rounded bg-muted px-2 py-1"
               onClick={() => move(trail.slice(0, i + 1))}
             >
               {name}
-            </button>
+            </Button>
           ))}
         </div>
         <div className="overflow-auto">
@@ -100,17 +101,17 @@ export function JsonGraph({
                   : String(value);
                 return (
                   <div key={name} className="flex h-11 items-center">
-                    <button
+                    <Button variant="ghost" size="sm"
                       disabled={!branch}
                       title={name + " • " + label}
-                      className="flex w-full min-w-0 justify-between gap-3 rounded-md border px-3 py-2 font-mono text-xs enabled:hover:bg-muted"
+                      className="h-auto flex w-full min-w-0 shrink justify-between gap-3 rounded-md border px-3 py-2 font-mono text-xs enabled:hover:bg-muted"
                       onClick={() => move([...trail, { name, value }])}
                     >
                       <strong className="truncate">{name}</strong>
                       <span className="truncate text-muted-foreground">
                         {label}
                       </span>
-                    </button>
+                    </Button>
                   </div>
                 );
               })}
@@ -120,16 +121,16 @@ export function JsonGraph({
         </div>
         {entries.length > 12 && (
           <div className="flex justify-between">
-            <button disabled={!page} onClick={() => setPage(page - 1)}>
+            <Button variant="ghost" size="sm" disabled={!page} onClick={() => setPage(page - 1)}>
               Previous
-            </button>
+            </Button>
             {page + 1} / {Math.ceil(entries.length / 12)}
-            <button
+            <Button variant="ghost" size="sm"
               disabled={(page + 1) * 12 >= entries.length}
               onClick={() => setPage(page + 1)}
             >
               Next
-            </button>
+            </Button>
           </div>
         )}
       </DialogContent>

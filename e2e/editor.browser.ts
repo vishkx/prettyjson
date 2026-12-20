@@ -9,6 +9,10 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/");
   await expect(page.getByLabel("JSON tool")).toBeVisible();
 });
+async function chooseTool(page: Page, name: string) {
+  await page.getByRole("combobox", { name: "JSON tool" }).click();
+  await page.getByRole("option", { name, exact: true }).click();
+}
 async function upload(page: Page, text: string) {
   await page
     .locator("input[type=file]")
@@ -32,12 +36,12 @@ test("exact numbers, command palette, graph, search and restore", async ({
   await expect(page.getByRole("dialog")).toContainText("9007199254740993123");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await page.getByLabel("JSON tool").selectOption("Search");
+  await chooseTool(page, "Search");
   await page.getByLabel("Search keys, values and paths").fill("id");
   await page.getByText("Run in new tab").click();
 
   await expect(page.getByText("JSON 2", { exact: true })).toBeVisible();
-  await page.locator("summary").filter({ hasText: "Storage" }).click();
+  await page.getByRole("button", { name: /Storage/ }).click();
   await page.getByLabel("Restore tabs").check();
   await expect
     .poll(() =>
@@ -49,7 +53,7 @@ test("exact numbers, command palette, graph, search and restore", async ({
     "aria-pressed",
     "true",
   );
-  await page.locator("summary").filter({ hasText: "Storage" }).click();
+  await page.getByRole("button", { name: /Storage/ }).click();
   await page.getByLabel("Restore tabs").uncheck();
   expect(
     await page.evaluate(() => sessionStorage.getItem("prettyjson.session.v1")),
@@ -58,11 +62,12 @@ test("exact numbers, command palette, graph, search and restore", async ({
 test("JWT input and decoded claims are excluded from automatic storage", async ({
   page,
 }) => {
-  await page.locator("summary").filter({ hasText: "Storage" }).click();
+  await page.getByRole("button", { name: /Storage/ }).click();
   await page.getByLabel("Restore tabs").check();
   await page.getByLabel("Save last 5 locally").check();
+  await page.keyboard.press("Escape");
   await upload(page, "eyJhbGciOiJub25lIn0.eyJzdWIiOiJwcml2YXRlIn0.");
-  await page.getByLabel("JSON tool").selectOption("Decode JWT");
+  await chooseTool(page, "Decode JWT");
   await page.getByText("Run in new tab").click();
 
   await expect(page.getByText("JSON 2", { exact: true })).toBeVisible();
@@ -124,23 +129,23 @@ test("converters download files and schema generation opens a new document", asy
   page,
 }) => {
   await upload(page, '{"name":"Ada","active":true}');
-  const tool = page.getByLabel("JSON tool");
+
   for (const [name, extension] of [
     ["XML", "xml"],
     ["TOML", "toml"],
     ["JavaScript", "mjs"],
   ]) {
-    await tool.selectOption(name);
+    await chooseTool(page, name);
     const download = page.waitForEvent("download");
     await page.getByRole("button", { name: "Download", exact: true }).click();
     expect((await download).suggestedFilename()).toBe(
       "prettyjson." + extension,
     );
   }
-  await tool.selectOption("Generate schema");
+  await chooseTool(page, "Generate schema");
   await page.getByText("Run in new tab").click();
   await expect(page.getByText("JSON 2", { exact: true })).toBeVisible();
-  await tool.selectOption("Schema");
+  await chooseTool(page, "Schema");
   await page
     .getByLabel("JSON Schema", { exact: true })
     .fill('{"type":"object"}');
@@ -168,7 +173,7 @@ test("offline shell loads tools and renders null after the worker takes control"
       .filter({ hasText: /^null$/ })
       .first(),
   ).toBeVisible();
-  await page.getByLabel("JSON tool").selectOption("Flatten");
+  await chooseTool(page, "Flatten");
   await page.getByText("Run in new tab").click();
   await expect(page.getByText("JSON 2", { exact: true })).toBeVisible();
   expect(errors).toEqual([]);
@@ -202,7 +207,7 @@ test("refresh paints the saved palette before hydration and keeps it", async ({
     await route.continue();
   });
   await page.reload();
-  await page.getByLabel("JSON tool").selectOption("Search");
+  await chooseTool(page, "Search");
   await expect(page.getByRole("searchbox")).toBeVisible();
   await expect
     .poll(
@@ -213,4 +218,19 @@ test("refresh paints the saved palette before hydration and keeps it", async ({
       { timeout: 1500 },
     )
     .toEqual([THEMES.RetroArcade.dark.primary]);
+});
+
+test("closing a populated tab requires confirmation", async ({ page }) => {
+  await page.getByRole("button", { name: "New tab", exact: true }).click();
+  await upload(page, '{"keep":true}');
+  await expect(
+    page.getByRole("button", { name: "Copy input" }).first(),
+  ).toBeEnabled();
+  await page.getByRole("button", { name: "Close tab" }).click();
+  await expect(page.getByRole("alertdialog")).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByText("JSON 2", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Close tab" }).click();
+  await page.getByRole("button", { name: "Discard tab" }).click();
+  await expect(page.getByText("JSON 2", { exact: true })).toHaveCount(0);
 });

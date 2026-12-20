@@ -1,5 +1,6 @@
 "use client";
 
+import { Kbd } from "@/components/ui/kbd";
 import {
   Dialog,
   DialogContent,
@@ -92,7 +93,7 @@ function KeyCombo({
       {displayKeys.map((key, idx) => (
         <span key={idx} className="flex items-center gap-1">
           {idx > 0 && <span className="text-muted-foreground text-xs">+</span>}
-          <kbd className="inline-flex items-center justify-center min-w-[28px] h-7 px-2 text-xs font-medium font-mono bg-muted/80 border border-border rounded-md shadow-sm text-foreground">
+          <Kbd className="inline-flex items-center justify-center min-w-[28px] h-7 px-2 text-xs font-medium font-mono bg-muted/80 border border-border rounded-md shadow-sm text-foreground">
             {key === "Enter" ? (
               <span className="flex items-center gap-1">
                 <CornerDownLeft className="size-3" />
@@ -100,7 +101,7 @@ function KeyCombo({
             ) : (
               key
             )}
-          </kbd>
+          </Kbd>
         </span>
       ))}
     </div>
@@ -160,9 +161,9 @@ export function KeyboardShortcutsDialog({
         <DialogFooter className="sm:justify-center">
           <p className="text-xs text-muted-foreground text-center">
             Press{" "}
-            <kbd className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-[10px] font-medium font-mono bg-muted/80 border border-border rounded shadow-sm">
+            <Kbd className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-[10px] font-medium font-mono bg-muted/80 border border-border rounded shadow-sm">
               ?
-            </kbd>{" "}
+            </Kbd>{" "}
             anytime to toggle this help
           </p>
         </DialogFooter>

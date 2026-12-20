@@ -152,35 +152,35 @@ export function FetchUrlDialog({
             <p>Try these public APIs for testing:</p>
             <ul className="list-disc list-inside ml-2 space-y-0.5">
               <li>
-                <button
+                <Button variant="link" size="sm"
                   type="button"
-                  className="text-primary hover:underline"
+                  className="h-auto p-0 text-foreground hover:underline"
                   onClick={() =>
                     setUrl("https://jsonplaceholder.typicode.com/users")
                   }
                 >
                   JSONPlaceholder Users
-                </button>
+                </Button>
               </li>
               <li>
-                <button
+                <Button variant="link" size="sm"
                   type="button"
-                  className="text-primary hover:underline"
+                  className="h-auto p-0 text-foreground hover:underline"
                   onClick={() =>
                     setUrl("https://api.github.com/repos/facebook/react")
                   }
                 >
                   GitHub React Repo
-                </button>
+                </Button>
               </li>
               <li>
-                <button
+                <Button variant="link" size="sm"
                   type="button"
-                  className="text-primary hover:underline"
+                  className="h-auto p-0 text-foreground hover:underline"
                   onClick={() => setUrl("https://dummyjson.com/products/1")}
                 >
                   DummyJSON Product
-                </button>
+                </Button>
               </li>
             </ul>
           </div>
