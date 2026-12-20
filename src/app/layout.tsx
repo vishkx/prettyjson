@@ -20,6 +20,7 @@ import {
 
 import "./globals.css";
 import { Providers } from "@/context/providers";
+import { DEFAULT_THEME_COLOR, THEMES } from "@/lib/theme-colors";
 import { META_THEME_COLORS, siteConfig } from "@/lib/config";
 import { JsonLd } from "@/components/seo/json-ld";
 
@@ -227,21 +228,28 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <JsonLd />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              try {
-                if (localStorage.theme === 'dark' || ((!('theme' in localStorage) || localStorage.theme === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                  document.querySelector('meta[name="theme-color"]').setAttribute('content', '${META_THEME_COLORS.dark}')
-                }
-                if (localStorage.layout) {
-                  document.documentElement.classList.add('layout-' + localStorage.layout)
-                }
-              } catch (_) {}
-            `,
-          }}
-        />
         <meta name="theme-color" content={META_THEME_COLORS.light} />
+        {/* Match next-themes before the browser paints server-rendered content. */}
+        <script dangerouslySetInnerHTML={{__html: `
+          (() => {
+            const palettes = ${JSON.stringify(THEMES).replace(/</g, "\\u003c")};
+            const root = document.documentElement;
+            let mode, color;
+            try {
+              mode = localStorage.getItem("theme");
+              color = localStorage.getItem("themeColor");
+              if (localStorage.layout) root.classList.add("layout-" + localStorage.layout);
+            } catch {}
+            const dark = mode === "dark" || (mode !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+            const resolved = dark ? "dark" : "light";
+            root.classList.add(resolved);
+            root.style.colorScheme = resolved;
+            const palette = Object.hasOwn(palettes, color) ? color : "${DEFAULT_THEME_COLOR}";
+            const vars = palettes[palette][resolved];
+            for (const key in vars) root.style.setProperty("--" + key, vars[key]);
+            document.querySelector('meta[name="theme-color"]')?.setAttribute("content", vars.background);
+          })();
+        `}} />
       </head>
       <body
         suppressHydrationWarning

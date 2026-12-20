@@ -1,5 +1,5 @@
 "use client";
-import setGlobalColorTheme from "@/lib/theme-colors";
+import setGlobalColorTheme, { DEFAULT_THEME_COLOR, THEMES } from "@/lib/theme-colors";
 import { useTheme, type ThemeProviderProps } from "next-themes";
 import {
   createContext,
@@ -9,7 +9,6 @@ import {
   useSyncExternalStore,
 } from "react";
 
-const DEFAULT_THEME_COLOR = "Darkmatter";
 
 const ThemeContext = createContext<ThemeColorStateParams>(
   {} as ThemeColorStateParams,
@@ -25,7 +24,13 @@ function useThemeColorStore() {
   }, []);
 
   const getSnapshot = useCallback(
-    () => (localStorage.getItem("themeColor") as ThemeColors) || DEFAULT_THEME_COLOR,
+    () => {
+      try {
+        const key = localStorage.getItem("themeColor");
+        if (key && Object.hasOwn(THEMES, key)) return key as ThemeColors;
+      } catch { /* Storage may be disabled. */ }
+      return DEFAULT_THEME_COLOR;
+    },
     [],
   );
 
@@ -56,7 +61,9 @@ export default function ThemeDataProvider({ children }: ThemeProviderProps) {
 
   useEffect(() => {
     if (isMounted && resolvedTheme) {
-      setGlobalColorTheme(resolvedTheme as "light" | "dark", storedThemeColor);
+      const mode = resolvedTheme === "dark" ? "dark" : "light";
+      setGlobalColorTheme(mode, storedThemeColor);
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEMES[storedThemeColor][mode].background);
     }
   }, [storedThemeColor, resolvedTheme, isMounted]);
 

@@ -1,3 +1,5 @@
+export const DEFAULT_THEME_COLOR = "Darkmatter";
+
 export const THEMES = {
   Default: {
     light: {

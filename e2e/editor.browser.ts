@@ -177,3 +177,40 @@ test("offline shell loads tools and renders null after the worker takes control"
     page.getByRole("heading", { name: "Privacy at PrettyJSON" }),
   ).toBeVisible();
 });
+
+test("refresh paints the saved palette before hydration and keeps it", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.addInitScript(() => {
+    localStorage.setItem("theme", "system");
+    localStorage.setItem("themeColor", "RetroArcade");
+    const frames: string[] = [];
+    Object.assign(window, { paletteFrames: frames });
+    function sample() {
+      if (document.body && document.querySelector("main")) {
+        const styles = getComputedStyle(document.documentElement);
+        const value = styles.getPropertyValue("--primary").trim();
+        if (value && frames.at(-1) !== value) frames.push(value);
+      }
+      requestAnimationFrame(sample);
+    }
+    requestAnimationFrame(sample);
+  });
+  await page.route("**/_next/static/**/*.js*", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    await route.continue();
+  });
+  await page.reload();
+  await page.getByLabel("JSON tool").selectOption("Search");
+  await expect(page.getByRole("searchbox")).toBeVisible();
+  await expect
+    .poll(
+      () =>
+        page.evaluate(
+          () => (window as Window & { paletteFrames?: string[] }).paletteFrames,
+        ),
+      { timeout: 1500 },
+    )
+    .toEqual([THEMES.RetroArcade.dark.primary]);
+});

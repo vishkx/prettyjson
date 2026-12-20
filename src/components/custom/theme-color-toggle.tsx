@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue
 } from "@/components/ui/select";
 import { useThemeContext } from "@/context/theme-data-provider";
 import setGlobalColorTheme, { THEMES } from "@/lib/theme-colors";
@@ -31,18 +30,18 @@ const availableThemeColors = Object.entries(THEMES).map(([key, value]) => ({
 
 export function ThemeColorToggle() {
   const { themeColor, setThemeColor } = useThemeContext();
-  const { theme } = useTheme();
+  const { resolvedTheme } = useTheme();
   const [hoveredTheme, setHoveredTheme] = useState<ThemeColors | null>(null);
 
-  const paletteMode = theme === "dark" ? "dark" : "light";
+  const paletteMode = resolvedTheme === "dark" ? "dark" : "light";
 
-  // Apply hovered theme temporarily or revert to current themeColor
+  const previewing = useRef(false);
   useEffect(() => {
     if (hoveredTheme) {
-      // Apply hovered theme preview
+      previewing.current = true;
       setGlobalColorTheme(paletteMode, hoveredTheme);
-    } else {
-      // Revert to current themeColor when hover ends
+    } else if (previewing.current) {
+      previewing.current = false;
       setGlobalColorTheme(paletteMode, themeColor);
     }
   }, [hoveredTheme, paletteMode, themeColor]);
@@ -89,29 +88,21 @@ export function ThemeColorToggle() {
     [paletteMode]
   );
 
-  const selectedColor = useMemo(
-    () =>
-      availableThemeColors.find(({ name }) => name === themeColor)?.[
-        paletteMode
-      ] || null,
-    [paletteMode, themeColor]
-  );
-
   return (
     <Select
+      onOpenChange={(open) => { if (!open) setHoveredTheme(null); }}
       onValueChange={(value) => setThemeColor(value as ThemeColors)}
       value={themeColor}
     >
       <SelectTrigger aria-label="Color palette"
         className="ring-offset-transparent focus:ring-transparent"
       >
-        {selectedColor ? (
-          <div className="flex items-center gap-2">
-            {renderSwatches(selectedColor)}
-          </div>
-        ) : (
-          <SelectValue placeholder="Select Color" />
-        )}
+        {renderSwatches({
+          primary: "var(--primary)",
+          accent: "var(--accent)",
+          secondary: "var(--secondary)",
+          border: "var(--border)",
+        })}
       </SelectTrigger>
       <SelectContent position="popper" align="end" sideOffset={4} className="border-muted">
         {selectItems}
