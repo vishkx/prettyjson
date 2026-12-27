@@ -79,6 +79,11 @@ test("JWT input and decoded claims are excluded from automatic storage", async (
   expect(JSON.parse(saved[0]!).tabs).toEqual(["", ""]);
   expect(saved[1]).toBe("[]");
 });
+test("GitHub link has a name even without a star count", async ({ page }) => {
+  await expect(
+    page.getByRole("link", { name: /^GitHub repository/ }),
+  ).toBeVisible();
+});
 test("theme and viewport audit", async ({ page }) => {
   test.setTimeout(120000);
   for (const mode of ["light", "dark"] as const) {
