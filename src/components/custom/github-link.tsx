@@ -10,7 +10,8 @@ export function GitHubLink() {
   return (
     <Button asChild size="sm" variant="ghost" className="h-8 shadow-none">
       <Link href={siteConfig.links.github} target="_blank" rel="noreferrer">
-        <Icons.gitHub />
+        <Icons.gitHub aria-hidden="true" />
+        <span className="sr-only">GitHub repository</span>
         <React.Suspense fallback={<Skeleton className="h-4 w-[42px]" />}>
           <StarsCount />
         </React.Suspense>
