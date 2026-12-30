@@ -72,3 +72,52 @@ test("locates syntax errors and recognizes alternate inputs", () => {
     writeJson(transform("id: 9007199254740993", "Import YAML", ""), 0),
   ).toBe('{"id":9007199254740993}');
 });
+
+test("repeated keys keep the last value in the first position, as JSON.parse does", () => {
+  // Each pair is a document and its expected minified output.
+  const cases = [
+    ['{"a":1,"b":2,"a":3}', '{"a":3,"b":2}'],
+    ['{"a":1.5,"a":2}', '{"a":2}'],
+    ['{"a":1,"b":-0,"a":1.50}', '{"a":1.50,"b":-0}'],
+    ['{"a":1e2,"b":0,"a":1E+2}', '{"a":1E+2,"b":0}'],
+    ['{"a":1.0,"b":2,"a":1.0}', '{"a":1.0,"b":2}'],
+    [
+      '{"id":9007199254740993,"b":0,"id":9007199254740995}',
+      '{"id":9007199254740995,"b":0}',
+    ],
+    [
+      '[{"o":{"x":1.0,"y":1},"n":0,"o":{"y":2.0,"y":3.0}}]',
+      '[{"o":{"y":3.0},"n":0}]',
+    ],
+    ['{"a":[],"b":1.0,"a":{}}', '{"a":{},"b":1.0}'],
+    ['{"a":{"x":1.0},"a":null}', '{"a":null}'],
+    [
+      '{"__proto__":{"x":1.0},"b":0,"__proto__":2.0}',
+      '{"__proto__":2.0,"b":0}',
+    ],
+    ['{"b":0,"2":1.0,"1":0,"2":2.0}', '{"1":0,"2":2.0,"b":0}'],
+    ['{"a":1.0,"\\u0061":2.0}', '{"a":2.0}'],
+  ];
+  for (const [input, expected] of cases) {
+    expect(formatInput({ input, indent: 0, sortKeys: false })).toEqual({
+      output: expected,
+    });
+    // Without the exact spellings, the result is what JSON.parse gives.
+    expect(JSON.stringify(JSON.parse(expected))).toBe(
+      JSON.stringify(JSON.parse(input)),
+    );
+  }
+});
+test("tools accept repeated keys next to exact numbers", () => {
+  const text = '{"a":1.5,"b":{"id":1,"id":9007199254740993},"a":2}';
+  expect(formatInput({ input: text, indent: 0, sortKeys: true }).output).toBe(
+    '{"a":2,"b":{"id":9007199254740993}}',
+  );
+  expect(writeJson(transform(text, "Flatten", ""), 0)).toBe(
+    '{"$[\\"a\\"]":2,"$[\\"b\\"][\\"id\\"]":9007199254740993}',
+  );
+  expect(convert(text, "XML")).toContain(">9007199254740993<");
+  expect(nativeJson('{"a":1.0,"a":2.5}')).toEqual({ a: 2.5 });
+  // A number that would change still stops the conversion.
+  expect(() => nativeJson(text)).toThrow("could change a number");
+});
